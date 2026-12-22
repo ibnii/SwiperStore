@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/admin_daftar.php';
 require_once __DIR__ . '/../includes/batas_login.php';
 
 const KATA_SANDI_MIN = 12;
@@ -63,58 +64,53 @@ $bidang = [
 ];
 
 $judul_halaman = 'Ubah Kata Sandi — Swiper Store';
-$area_admin = true;
-$gaya = ['admin', 'form'];
 
-require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/_atas.php';
 ?>
-<main id="konten" class="wadah admin-utama">
-    <a href="/admin" class="tautan-kembali">Kembali ke daftar</a>
-    <h1 class="judul-halaman">Ubah kata sandi</h1>
-    <p class="subjudul-halaman">Untuk <?= e($admin['email']) ?>. Perangkat lain akan otomatis keluar.</p>
+<div class="konfirmasi">
+    <h1>Ubah kata sandi</h1>
+    <p>Untuk <?= e($admin['email']) ?>. Perangkat lain akan otomatis keluar.</p>
 
     <?php if ($error_umum !== null): ?>
         <p class="pesan pesan--gagal" role="alert"><?= e($error_umum) ?></p>
     <?php endif; ?>
 
-    <div class="panel-form">
-        <form action="/admin/kata-sandi" method="post" class="form-akun">
-            <?= csrf_field() ?>
-            <input type="text" name="email" value="<?= e($admin['email']) ?>" autocomplete="username" readonly hidden>
+    <form action="/admin/kata-sandi" method="post" class="form-sempit">
+        <?= csrf_field() ?>
+        <input type="text" name="email" value="<?= e($admin['email']) ?>" autocomplete="username" readonly hidden>
 
-            <?php foreach ($bidang as $nama => [$label, $isi_otomatis, $petunjuk]): ?>
-                <?php
-                $penjelas = array_filter([
-                    $petunjuk !== null ? $nama . '-petunjuk' : null,
-                    isset($errors[$nama]) ? $nama . '-error' : null,
-                ]);
-                ?>
-                <div class="bidang">
-                    <label for="<?= $nama ?>"><?= $label ?></label>
-                    <input
-                        id="<?= $nama ?>"
-                        name="<?= $nama ?>"
-                        type="password"
-                        required
-                        autocomplete="<?= $isi_otomatis ?>"
-                        <?= $isi_otomatis === 'new-password' ? 'minlength="' . KATA_SANDI_MIN . '"' : '' ?>
-                        <?= isset($errors[$nama]) ? 'aria-invalid="true"' : '' ?>
-                        <?= $penjelas !== [] ? 'aria-describedby="' . implode(' ', $penjelas) . '"' : '' ?>
-                    >
-                    <?php if ($petunjuk !== null): ?>
-                        <p class="petunjuk" id="<?= $nama ?>-petunjuk"><?= $petunjuk ?></p>
-                    <?php endif; ?>
-                    <?php if (isset($errors[$nama])): ?>
-                        <p class="galat-bidang" id="<?= $nama ?>-error" role="alert"><?= e($errors[$nama]) ?></p>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
-
-            <div class="form-aksi">
-                <button type="submit" class="tombol tombol--emas">Simpan kata sandi</button>
-                <a href="/admin" class="tombol tombol--garis">Batal</a>
+        <?php foreach ($bidang as $nama => [$label, $isi_otomatis, $petunjuk]): ?>
+            <?php
+            $penjelas = array_filter([
+                $petunjuk !== null ? $nama . '-petunjuk' : null,
+                isset($errors[$nama]) ? $nama . '-error' : null,
+            ]);
+            ?>
+            <div class="bidang">
+                <label for="<?= $nama ?>"><?= $label ?></label>
+                <input
+                    id="<?= $nama ?>"
+                    name="<?= $nama ?>"
+                    type="password"
+                    required
+                    autocomplete="<?= $isi_otomatis ?>"
+                    <?= $isi_otomatis === 'new-password' ? 'minlength="' . KATA_SANDI_MIN . '"' : '' ?>
+                    <?= isset($errors[$nama]) ? 'aria-invalid="true"' : '' ?>
+                    <?= $penjelas !== [] ? 'aria-describedby="' . implode(' ', $penjelas) . '"' : '' ?>
+                >
+                <?php if ($petunjuk !== null): ?>
+                    <p class="petunjuk" id="<?= $nama ?>-petunjuk"><?= $petunjuk ?></p>
+                <?php endif; ?>
+                <?php if (isset($errors[$nama])): ?>
+                    <p class="galat-bidang" id="<?= $nama ?>-error" role="alert"><?= e($errors[$nama]) ?></p>
+                <?php endif; ?>
             </div>
-        </form>
-    </div>
-</main>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+        <?php endforeach; ?>
+
+        <div class="form-aksi">
+            <button type="submit" class="tombol tombol--utama">Simpan kata sandi</button>
+            <a href="/admin" class="tombol">Batal</a>
+        </div>
+    </form>
+</div>
+<?php require __DIR__ . '/_bawah.php'; ?>

@@ -71,7 +71,6 @@ require __DIR__ . '/../includes/auth_head.php';
         <img class="auth-merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="72" height="72">
         <span>Swiper Store</span>
     </a>
-    <p class="auth-eyebrow">Panel admin</p>
     <h1 class="auth-judul">Masuk</h1>
     <p class="auth-teks">Kelola katalog akun Swiper Store.</p>
 
@@ -106,7 +105,7 @@ require __DIR__ . '/../includes/auth_head.php';
             >
         </div>
 
-        <button type="submit" class="tombol tombol--emas tombol--lebar">Masuk</button>
+        <button type="submit" class="tombol tombol--utama">Masuk</button>
     </form>
 
     <a href="/" class="auth-kembali">Kembali ke katalog</a>

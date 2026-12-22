@@ -9,7 +9,7 @@ if (!defined('APP_MULAI')) {
 $judul_halaman = $judul_halaman ?? 'Masuk Admin — ' . NAMA_APLIKASI;
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id"<?= atribut_tema() ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,12 +17,8 @@ $judul_halaman = $judul_halaman ?? 'Masuk Admin — ' . NAMA_APLIKASI;
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="<?= e(aset('img/favicon.png')) ?>" type="image/png">
     <link rel="apple-touch-icon" href="<?= e(aset('img/favicon.png')) ?>">
-    <link rel="preload" href="<?= e(aset('fonts/bebas-neue-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<?= e(aset('fonts/plus-jakarta-sans-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<?= e(aset('css/base.css')) ?>">
-    <link rel="stylesheet" href="<?= e(aset('css/layout.css')) ?>">
-    <link rel="stylesheet" href="<?= e(aset('css/auth.css')) ?>">
-    <link rel="stylesheet" href="<?= e(aset('css/form.css')) ?>">
+    <link rel="stylesheet" href="<?= e(aset('css/admin.css')) ?>">
 </head>
 <body class="area-auth">
 <main id="konten" class="auth-shell">

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/akun.php';
+require_once __DIR__ . '/../includes/admin_daftar.php';
 
 $admin = wajib_admin();
 $id = (int) ($_POST['id'] ?? $_GET['id'] ?? 0);
@@ -52,7 +52,7 @@ if (is_post()) {
                 try {
                     $kode = ubah_akun($pdo, $id, $validasi['data'], $ada_gambar ? $berkas : null);
                     flash('sukses', 'Akun ' . $kode . ' berhasil diperbarui.');
-                    redirect('/admin');
+                    redirect(tautan_admin(filter_admin(), '/admin/akun/' . $id . '/edit'));
                 } catch (AkunTidakDitemukan) {
                     require __DIR__ . '/../404.php';
                     exit;
@@ -68,28 +68,8 @@ if (is_post()) {
 }
 
 $judul_halaman = 'Edit ' . $akun['kode'] . ' — Swiper Store';
-$area_admin = true;
-$gaya = ['admin', 'form'];
-$skrip = ['admin'];
-$mode = 'edit';
-$aksi = '/admin/akun/' . $id . '/edit';
-$gambar_wajib = false;
-$kode = $akun['kode'];
-$jalur_gambar = $akun['jalur_gambar'];
+$id_terpilih = $id;
 
-require __DIR__ . '/../includes/header.php';
-?>
-<main id="konten" class="wadah admin-utama">
-    <a href="/admin" class="tautan-kembali">Kembali ke daftar</a>
-    <h1 class="judul-halaman">Edit <?= e($akun['kode']) ?></h1>
-    <p class="subjudul-halaman">Perbarui detail akun atau ganti thumbnail.</p>
-
-    <?php if ($error_umum !== null): ?>
-        <p class="pesan pesan--gagal" role="alert"><?= e($error_umum) ?></p>
-    <?php endif; ?>
-
-    <div class="panel-form">
-        <?php require __DIR__ . '/_form.php'; ?>
-    </div>
-</main>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+require __DIR__ . '/_atas.php';
+require __DIR__ . '/_detail.php';
+require __DIR__ . '/_bawah.php';

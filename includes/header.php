@@ -14,7 +14,7 @@ $skrip = $skrip ?? [];
 $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
 ?>
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id"<?= $area_admin ? atribut_tema() : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,10 +35,14 @@ $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
     <?php endif; ?>
     <link rel="icon" href="<?= e(aset('img/favicon.png')) ?>" type="image/png">
     <link rel="apple-touch-icon" href="<?= e(aset('img/favicon.png')) ?>">
-    <link rel="preload" href="<?= e(aset('fonts/bebas-neue-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+    <?php if (!$area_admin): ?>
+        <link rel="preload" href="<?= e(aset('fonts/bebas-neue-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+    <?php endif; ?>
     <link rel="preload" href="<?= e(aset('fonts/plus-jakarta-sans-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<?= e(aset('css/base.css')) ?>">
-    <link rel="stylesheet" href="<?= e(aset('css/layout.css')) ?>">
+    <?php if (!$area_admin): ?>
+        <link rel="stylesheet" href="<?= e(aset('css/base.css')) ?>">
+        <link rel="stylesheet" href="<?= e(aset('css/layout.css')) ?>">
+    <?php endif; ?>
     <?php foreach ($gaya as $nama_gaya): ?>
         <link rel="stylesheet" href="<?= e(aset('css/' . $nama_gaya . '.css')) ?>">
     <?php endforeach; ?>

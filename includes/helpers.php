@@ -27,6 +27,14 @@ function url_media(string $jalur): string
     return PREFIX_MEDIA . implode('/', $segmen);
 }
 
+/** Tema admin dari cookie; tanpa cookie, CSS mengikuti pengaturan perangkat. */
+function atribut_tema(): string
+{
+    $tema = input($_COOKIE, 'tema_admin');
+
+    return in_array($tema, ['terang', 'gelap'], true) ? ' data-tema="' . $tema . '"' : '';
+}
+
 function redirect(string $tujuan): never
 {
     header('Location: ' . $tujuan, true, 303);

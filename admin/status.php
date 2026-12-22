@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/akun.php';
+require_once __DIR__ . '/../includes/admin_daftar.php';
 
 $admin = wajib_admin();
 
@@ -32,4 +32,4 @@ flash(
     'sukses',
     'Akun ' . $akun['kode'] . ($terjual ? ' ditandai terjual.' : ' ditandai tersedia.'),
 );
-redirect('/admin');
+redirect(tautan_admin(filter_admin(), '/admin/akun/' . $id . '/edit'));

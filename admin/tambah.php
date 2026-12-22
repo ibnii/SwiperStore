@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/akun.php';
+require_once __DIR__ . '/../includes/admin_daftar.php';
 
 $admin = wajib_admin();
 $nilai = [
@@ -57,28 +57,25 @@ if (is_post()) {
 }
 
 $judul_halaman = 'Tambah Akun — Swiper Store';
-$area_admin = true;
-$gaya = ['admin', 'form'];
-$skrip = ['admin'];
+
+require __DIR__ . '/_atas.php';
+
 $mode = 'tambah';
-$aksi = '/admin/akun/baru';
+$aksi = tautan_admin($filter, '/admin/akun/baru');
 $gambar_wajib = true;
-$kode = null;
 $jalur_gambar = null;
-
-require __DIR__ . '/../includes/header.php';
 ?>
-<main id="konten" class="wadah admin-utama">
-    <a href="/admin" class="tautan-kembali">Kembali ke daftar</a>
-    <h1 class="judul-halaman">Tambah akun</h1>
-    <p class="subjudul-halaman">Lengkapi detail akun dan unggah thumbnail terbaik.</p>
-
-    <?php if ($error_umum !== null): ?>
-        <p class="pesan pesan--gagal" role="alert"><?= e($error_umum) ?></p>
-    <?php endif; ?>
-
-    <div class="panel-form">
-        <?php require __DIR__ . '/_form.php'; ?>
+<div class="kop">
+    <div class="kop__teks">
+        <h1>Tambah akun</h1>
+        <p>Akun baru langsung tampil sebagai tersedia di katalog.</p>
     </div>
-</main>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+</div>
+
+<?php if ($error_umum !== null): ?>
+    <p class="pesan pesan--gagal" role="alert"><?= e($error_umum) ?></p>
+<?php endif; ?>
+
+<?php
+require __DIR__ . '/_form.php';
+require __DIR__ . '/_bawah.php';
