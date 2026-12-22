@@ -8,15 +8,22 @@ $admin = wajib_admin();
 $status = normalkan_status(input($_GET, 'status', 'semua'));
 $hasil = daftar_akun_admin($pdo, [
     'status' => $status,
+    'q' => input($_GET, 'q', ''),
     'halaman' => normalkan_halaman(input($_GET, 'page', '1')),
 ]);
+$cari = $hasil['q'];
+$cari_aktif = $cari !== '';
 
-function tautan_admin(string $status, int $halaman = 1): string
+function tautan_admin(string $status, int $halaman = 1, string $cari = ''): string
 {
     $kueri = [];
 
     if ($status !== 'semua') {
         $kueri['status'] = $status;
+    }
+
+    if ($cari !== '') {
+        $kueri['q'] = $cari;
     }
 
     if ($halaman > 1) {
@@ -26,6 +33,7 @@ function tautan_admin(string $status, int $halaman = 1): string
     return '/admin' . ($kueri === [] ? '' : '?' . http_build_query($kueri));
 }
 
+$total_katalog = $hasil['total_katalog'];
 $total_semua = $hasil['jumlah_tersedia'] + $hasil['jumlah_terjual'];
 $mulai = $hasil['total'] > 0 ? (($hasil['halaman'] - 1) * AKUN_ADMIN_PER_HALAMAN) + 1 : 0;
 $selesai = min($hasil['halaman'] * AKUN_ADMIN_PER_HALAMAN, $hasil['total']);
@@ -49,32 +57,57 @@ require __DIR__ . '/../includes/header.php';
             <h1>Katalog akun</h1>
             <p>Pantau stok dan perbarui status akun.</p>
         </div>
-        <?php if ($total_semua > 0): ?>
+        <?php if ($total_katalog > 0): ?>
             <a href="/admin/akun/baru" class="tombol tombol--emas">+ Tambah akun</a>
         <?php endif; ?>
     </div>
 
     <?php tampil_flash(); ?>
 
-    <?php if ($total_semua > 0): ?>
+    <?php if ($total_katalog > 0): ?>
+        <form action="/admin" method="get" role="search" class="pencarian-admin">
+            <div class="pencarian-admin__bidang">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/>
+                    <path d="m16.5 16.5 4 4"/>
+                </svg>
+                <label for="admin-q" class="sr-only">Cari akun</label>
+                <input
+                    id="admin-q"
+                    name="q"
+                    type="search"
+                    value="<?= e($cari) ?>"
+                    maxlength="80"
+                    placeholder="Cari kode atau nama akun"
+                >
+                <?php if ($status !== 'semua'): ?>
+                    <input type="hidden" name="status" value="<?= e($status) ?>">
+                <?php endif; ?>
+            </div>
+            <button type="submit" class="tombol tombol--garis">Cari</button>
+            <?php if ($cari_aktif): ?>
+                <a href="<?= e(tautan_admin($status)) ?>" class="pencarian-admin__reset">Reset</a>
+            <?php endif; ?>
+        </form>
+
         <section class="stok" aria-label="Ringkasan stok">
-            <p class="stok__total"><span>Total</span><strong><?= $total_semua ?></strong></p>
+            <p class="stok__total"><span>Total</span><strong><?= $total_katalog ?></strong></p>
             <progress
                 class="stok__meter"
-                value="<?= $hasil['jumlah_tersedia'] ?>"
-                max="<?= $total_semua ?>"
-                aria-label="<?= $hasil['jumlah_tersedia'] ?> dari <?= $total_semua ?> akun tersedia"
-            ><?= $hasil['jumlah_tersedia'] ?> dari <?= $total_semua ?></progress>
+                value="<?= $hasil['jumlah_tersedia_katalog'] ?>"
+                max="<?= $total_katalog ?>"
+                aria-label="<?= $hasil['jumlah_tersedia_katalog'] ?> dari <?= $total_katalog ?> akun tersedia"
+            ><?= $hasil['jumlah_tersedia_katalog'] ?> dari <?= $total_katalog ?></progress>
             <dl class="stok__rincian">
-                <div><dt><span class="titik titik--tersedia"></span>Tersedia</dt><dd><?= $hasil['jumlah_tersedia'] ?></dd></div>
-                <div><dt><span class="titik titik--terjual"></span>Terjual</dt><dd><?= $hasil['jumlah_terjual'] ?></dd></div>
+                <div><dt><span class="titik titik--tersedia"></span>Tersedia</dt><dd><?= $hasil['jumlah_tersedia_katalog'] ?></dd></div>
+                <div><dt><span class="titik titik--terjual"></span>Terjual</dt><dd><?= $hasil['jumlah_terjual_katalog'] ?></dd></div>
             </dl>
         </section>
 
-        <nav class="filter" aria-label="Filter status">
+        <nav class="filter" aria-label="<?= $cari_aktif ? 'Filter status hasil pencarian' : 'Filter status' ?>">
             <?php foreach ($tab as $nilai => $item): ?>
                 <a
-                    href="<?= e(tautan_admin($nilai)) ?>"
+                    href="<?= e(tautan_admin($nilai, 1, $cari)) ?>"
                     class="filter__tab<?= $status === $nilai ? ' filter__tab--aktif' : '' ?>"
                     <?= $status === $nilai ? 'aria-current="page"' : '' ?>
                 ><?= e($item['label']) ?> <span><?= $item['jumlah'] ?></span></a>
@@ -88,7 +121,11 @@ require __DIR__ . '/../includes/header.php';
                 <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h4l1.6 2h7.4A1.5 1.5 0 0 1 20 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/>
                 <path d="M4 10h16"/>
             </svg>
-            <?php if ($total_semua === 0): ?>
+            <?php if ($cari_aktif): ?>
+                <h2 class="kosong__judul">Akun tidak ditemukan</h2>
+                <p class="kosong__teks">Tidak ada kode atau nama yang cocok dengan “<?= e($cari) ?>”.</p>
+                <a href="/admin" class="tombol tombol--garis">Reset pencarian</a>
+            <?php elseif ($total_katalog === 0): ?>
                 <h2 class="kosong__judul">Katalog masih kosong</h2>
                 <p class="kosong__teks">Tambahkan akun pertama supaya pembeli bisa melihat stok yang tersedia.</p>
                 <a href="/admin/akun/baru" class="tombol tombol--emas">Tambah akun</a>
@@ -154,13 +191,13 @@ require __DIR__ . '/../includes/header.php';
             <p class="paginasi__info">Menampilkan <?= $mulai ?>–<?= $selesai ?> dari <?= $hasil['total'] ?> akun</p>
             <div class="paginasi__tombol">
                 <?php if ($hasil['halaman'] > 1): ?>
-                    <a href="<?= e(tautan_admin($status, $hasil['halaman'] - 1)) ?>" class="tombol tombol--garis">Sebelumnya</a>
+                    <a href="<?= e(tautan_admin($status, $hasil['halaman'] - 1, $cari)) ?>" class="tombol tombol--garis">Sebelumnya</a>
                 <?php else: ?>
                     <span class="tombol tombol--garis tombol--nonaktif" aria-disabled="true">Sebelumnya</span>
                 <?php endif; ?>
 
                 <?php if ($hasil['halaman'] < $hasil['total_halaman']): ?>
-                    <a href="<?= e(tautan_admin($status, $hasil['halaman'] + 1)) ?>" class="tombol tombol--garis">Berikutnya</a>
+                    <a href="<?= e(tautan_admin($status, $hasil['halaman'] + 1, $cari)) ?>" class="tombol tombol--garis">Berikutnya</a>
                 <?php else: ?>
                     <span class="tombol tombol--garis tombol--nonaktif" aria-disabled="true">Berikutnya</span>
                 <?php endif; ?>

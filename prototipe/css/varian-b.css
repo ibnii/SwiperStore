@@ -1,0 +1,67 @@
+html { scroll-padding-top: 84px; }
+body { --tinta: #0f0d06; --fokus: #0f0d06; background: var(--emas); color: var(--tinta); padding-bottom: 80px; }
+.b-atas, .b-papan, .b-kaki { padding-inline: clamp(16px, 4vw, 56px); }
+.b-atas { padding-top: 10px; }
+.b-baris-atas { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; font-weight: 600; }
+.b-merek { font: 28px/44px var(--judul); letter-spacing: .03em; }
+.b-atas h1 { margin-top: clamp(20px, 4vw, 48px); font: 400 clamp(64px, 11.5vw, 96px)/.86 var(--judul); letter-spacing: -.005em; }
+.b-cara { margin: 16px 0 28px; font-size: 17px; font-weight: 500; }
+
+.b-alat { position: sticky; top: 0; z-index: 5; color-scheme: dark; display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 10px clamp(16px, 4vw, 56px); background: var(--tinta); color: var(--sampanye); --fokus: var(--sampanye); }
+.b-alat nav { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; }
+.b-alat nav a { flex: none; font-size: 14px; font-weight: 600; line-height: 44px; }
+.b-alat nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+.b-alat form { display: flex; align-items: center; gap: 18px; font-size: 14px; }
+.b-alat input[type=search] { width: 230px; height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: #2b2617; color: #fff; color-scheme: dark; }
+.b-alat ::placeholder { color: #c4b88f; opacity: 1; }
+.b-alat label { display: flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; cursor: pointer; }
+.b-alat input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--emas); }
+
+.b-papan section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding-top: 44px; }
+.b-papan section > h2 { position: sticky; top: 88px; align-self: start; padding-top: 14px; font: 400 34px/1 var(--judul); }
+.b-daftar { border-top: 3px solid var(--tinta); }
+.b-daftar details { border-bottom: 1px solid rgb(15 13 6 / .4); }
+.b-daftar summary { display: grid; grid-template-columns: 92px minmax(0, 1fr) 84px 170px 24px; align-items: center; gap: 16px; min-height: 68px; padding: 8px 14px; cursor: pointer; list-style: none; transition: background .2s, color .2s; }
+.b-daftar summary::-webkit-details-marker { display: none; }
+.b-daftar summary:focus-visible { outline-offset: -3px; }
+.b-daftar summary:hover, .b-daftar [open] summary { background: var(--tinta); color: var(--sampanye); --fokus: var(--sampanye); }
+.b-kode, .b-status { font-size: 14px; font-weight: 500; }
+.b-judul { font-size: 19px; font-weight: 700; line-height: 1.25; }
+.b-harga { font: 34px/1 var(--judul); text-align: right; font-variant-numeric: tabular-nums; padding-top: 4px; }
+.b-daftar summary svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transition: rotate .35s var(--keluar); }
+.b-daftar [open] summary svg { rotate: 45deg; }
+.b-daftar .terjual .b-harga, .b-daftar .terjual .b-judul { text-decoration: line-through; text-decoration-thickness: 2px; }
+.b-daftar .terjual .b-judul { font-weight: 500; }
+.b-daftar .terjual .b-status { font-weight: 800; }
+
+.b-isi { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px; padding: 14px 14px 28px; background: var(--tinta); color: var(--terang); --fokus: var(--sampanye); }
+.b-isi .media { aspect-ratio: 16 / 9; border-radius: 6px; }
+.b-isi > div:last-child { align-self: end; }
+.b-isi p { max-width: 60ch; }
+.b-bayar { margin: 14px 0 20px; color: #c4b88f; font-size: 14px; }
+.b-beli { display: grid; place-items: center; min-height: 52px; border-radius: 6px; background: var(--emas); color: var(--tinta); font-weight: 800; }
+.b-beli:hover { background: var(--sampanye); }
+.b-habis { font-weight: 700; color: #f0a59d; }
+.terjual .b-isi img { filter: grayscale(1); }
+.b-daftar details::details-content { height: 0; overflow: clip; transition: height .45s var(--keluar), content-visibility .45s allow-discrete; interpolate-size: allow-keywords; }
+.b-daftar details[open]::details-content { height: auto; }
+.b-kosong { padding: 72px 0; }
+.b-kosong h2 { font: 400 48px/1 var(--judul); margin-bottom: 8px; }
+.b-kosong a { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.b-kaki { padding-top: 56px; font-size: 15px; font-weight: 500; }
+
+@media (max-width: 900px) {
+    html { scroll-padding-top: 124px; }
+    .b-alat { flex-direction: column; align-items: stretch; gap: 2px; padding-block: 4px 10px; }
+    .b-alat form { justify-content: space-between; gap: 12px; }
+    .b-alat input[type=search] { flex: 1; width: 0; font-size: 16px; }
+    .b-papan section { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 32px; }
+    .b-papan section > h2 { position: static; }
+    .b-daftar summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; min-height: 76px; padding: 12px 8px; }
+    .b-judul { grid-area: 1 / 1; font-size: 16px; }
+    .b-harga { grid-area: 1 / 2; font-size: 27px; }
+    .b-kode { grid-area: 2 / 1; }
+    .b-status { grid-area: 2 / 2; text-align: right; }
+    .b-daftar summary svg { display: none; }
+    .b-isi { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 8px 8px 20px; }
+}

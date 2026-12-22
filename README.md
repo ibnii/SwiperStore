@@ -73,6 +73,25 @@ SwiperStore/
 
 Catatan: `php -S` hanya untuk pengembangan. URL bersih (tanpa `.php`) berjalan lewat `router.php`; di produksi aturannya ada di `deploy/nginx/swiperstore.conf`.
 
+## Menjalankan dengan Docker (laptop)
+
+1. Salin `.env.example` ke `.env`, lalu isi `DB_SANDI`.
+2. Jalankan:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Buat admin (kata sandi minimal 12 karakter):
+
+   ```bash
+   docker compose exec app php database/03_buat_admin.php admin@swiperstore.id
+   ```
+
+4. Buka `http://localhost:8000` dan `http://localhost:8000/admin`.
+
+Perubahan kode langsung terlihat tanpa build ulang. Database dan foto tersimpan di volume Docker; `docker compose down` aman, tetapi `docker compose down -v` **menghapus semuanya**.
+
 ## Deploy VPS (urut)
 
 0. Sebelum mengubah data produksi, buat backup:

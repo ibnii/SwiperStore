@@ -1,0 +1,64 @@
+# Swiper Store di laptop (OrbStack/Docker): docker compose up -d --build
+name: swiperstore-lokal
+
+x-app: &app
+  image: swiperstore-lokal-app
+  environment:
+    DB_HOST: db
+    DB_SANDI: ${DB_SANDI:?Salin .env.example ke .env lalu isi DB_SANDI}
+  volumes:
+    - ./:/var/www/swiperstore:ro
+    - storage:/var/www/swiperstore/storage
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  web:
+    image: swiperstore-lokal-web
+    build:
+      context: .
+      dockerfile: docker/nginx.Dockerfile
+    ports:
+      - "127.0.0.1:${PORT_WEB:-8000}:80"
+    volumes:
+      - ./:/var/www/swiperstore:ro
+      - storage:/var/www/swiperstore/storage:ro
+    depends_on:
+      app:
+        condition: service_started
+        restart: true
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    build:
+      context: .
+      dockerfile: docker/php.Dockerfile
+
+  # Pembersihan harian, pengganti cron di VPS.
+  pembersih:
+    <<: *app
+    user: www-data
+    init: true
+    command: sh -c 'while true; do php cron/bersihkan.php; sleep 86400; done'
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: swiperstore
+      POSTGRES_USER: swiperstore
+      POSTGRES_PASSWORD: ${DB_SANDI:?Salin .env.example ke .env lalu isi DB_SANDI}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U swiperstore -d swiperstore"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

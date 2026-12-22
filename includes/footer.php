@@ -6,7 +6,7 @@ if (!defined('APP_MULAI')) {
     exit;
 }
 ?>
-<?php if (empty($area_admin)): ?>
+<?php if (empty($area_admin) && empty($tanpa_footer)): ?>
     <footer class="situs-footer">
         <div class="wadah situs-footer__isi">
             <p class="merek merek--kecil">Swiper Store</p>

@@ -91,7 +91,7 @@ function daftar_akun_publik(PDO $pdo, array $filter): array
     };
 
     $stmt = $pdo->prepare(
-        "SELECT id, kode, judul, harga, terjual, jalur_gambar, dibuat_pada
+        "SELECT id, kode, judul, deskripsi, harga, terjual, jalur_gambar, penyedia_video, tautan_video, dibuat_pada
          FROM akun
          WHERE {$where}
          ORDER BY {$urut}
@@ -124,37 +124,79 @@ function ambil_akun_publik(PDO $pdo, string $kode): ?array
 function daftar_akun_admin(PDO $pdo, array $filter): array
 {
     $status = normalkan_status((string) ($filter['status'] ?? 'semua'));
+    $cari = mb_substr(trim((string) ($filter['q'] ?? '')), 0, CARI_MAKS, 'UTF-8');
     $halaman_diminta = normalkan_halaman($filter['halaman'] ?? 1);
 
-    $hitung = $pdo->query(
+    $hitung_katalog = $pdo->query(
         'SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE terjual) AS terjual FROM akun',
     )->fetch();
 
-    $total_semua = (int) ($hitung['total'] ?? 0);
-    $total_terjual = (int) ($hitung['terjual'] ?? 0);
-    $total_tersedia = $total_semua - $total_terjual;
+    $total_katalog = (int) ($hitung_katalog['total'] ?? 0);
+    $terjual_katalog = (int) ($hitung_katalog['terjual'] ?? 0);
 
-    $where = match ($status) {
-        'tersedia' => 'terjual = FALSE',
-        'terjual' => 'terjual = TRUE',
-        default => 'TRUE',
-    };
+    $kondisi_cari = [];
+    $parameter_cari = [];
+
+    if ($cari !== '') {
+        $pola = '%' . escape_like($cari) . '%';
+
+        if (ctype_digit($cari)) {
+            $kondisi_cari[] = "(judul ILIKE ? ESCAPE '\\' OR id = ? OR kode = ?)";
+            $parameter_cari = [$pola, (int) $cari, sprintf('SWP-%04d', (int) $cari)];
+        } else {
+            $sql_cari = "(judul ILIKE ? ESCAPE '\\' OR kode ILIKE ? ESCAPE '\\'";
+            $parameter_cari = [$pola, $pola];
+
+            if (preg_match('/^swp-?0*(\d+)$/i', $cari, $cocok) === 1) {
+                $sql_cari .= ' OR kode = ?';
+                $parameter_cari[] = sprintf('SWP-%04d', (int) $cocok[1]);
+            }
+
+            $kondisi_cari[] = $sql_cari . ')';
+        }
+    }
+
+    $where_cari = $kondisi_cari === [] ? 'TRUE' : implode(' AND ', $kondisi_cari);
+
+    $stmt_hitung = $pdo->prepare(
+        "SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE terjual) AS terjual
+         FROM akun
+         WHERE {$where_cari}",
+    );
+    $stmt_hitung->execute($parameter_cari);
+    $hitung = $stmt_hitung->fetch();
+
+    $total_hasil = (int) ($hitung['total'] ?? 0);
+    $terjual_hasil = (int) ($hitung['terjual'] ?? 0);
+    $tersedia_hasil = $total_hasil - $terjual_hasil;
+
+    $kondisi = $kondisi_cari;
+    $parameter = $parameter_cari;
+
+    if ($status === 'tersedia') {
+        $kondisi[] = 'terjual = FALSE';
+    } elseif ($status === 'terjual') {
+        $kondisi[] = 'terjual = TRUE';
+    }
+
+    $where = $kondisi === [] ? 'TRUE' : implode(' AND ', $kondisi);
 
     $total = match ($status) {
-        'tersedia' => $total_tersedia,
-        'terjual' => $total_terjual,
-        default => $total_semua,
+        'tersedia' => $tersedia_hasil,
+        'terjual' => $terjual_hasil,
+        default => $total_hasil,
     };
 
     $total_halaman = max(1, (int) ceil($total / AKUN_ADMIN_PER_HALAMAN));
     $halaman = min($halaman_diminta, $total_halaman);
 
-    $stmt = $pdo->query(
+    $stmt = $pdo->prepare(
         "SELECT * FROM akun
          WHERE {$where}
          ORDER BY dibuat_pada DESC, id DESC
          LIMIT " . AKUN_ADMIN_PER_HALAMAN . ' OFFSET ' . (($halaman - 1) * AKUN_ADMIN_PER_HALAMAN),
     );
+    $stmt->execute($parameter);
     $items = array_map('baris_akun', $stmt->fetchAll());
 
     return [
@@ -162,8 +204,12 @@ function daftar_akun_admin(PDO $pdo, array $filter): array
         'total' => $total,
         'halaman' => $halaman,
         'total_halaman' => $total_halaman,
-        'jumlah_tersedia' => $total_tersedia,
-        'jumlah_terjual' => $total_terjual,
+        'jumlah_tersedia' => $tersedia_hasil,
+        'jumlah_terjual' => $terjual_hasil,
+        'total_katalog' => $total_katalog,
+        'jumlah_tersedia_katalog' => $total_katalog - $terjual_katalog,
+        'jumlah_terjual_katalog' => $terjual_katalog,
+        'q' => $cari,
     ];
 }
 

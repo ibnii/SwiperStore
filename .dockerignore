@@ -1,0 +1,3 @@
+*
+!docker
+!deploy/nginx/swiperstore.conf

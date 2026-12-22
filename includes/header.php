@@ -42,7 +42,7 @@ $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
         <link rel="stylesheet" href="<?= e(aset('css/' . $nama_gaya . '.css')) ?>">
     <?php endforeach; ?>
 </head>
-<body class="<?= $area_admin ? 'area-admin' : 'area-publik' ?>">
+<body class="<?= $area_admin ? 'area-admin' : 'area-publik' ?><?= !empty($kelas_badan) ? ' ' . e($kelas_badan) : '' ?>">
 <a class="lewati-ke-konten" href="#konten">Lewati ke konten</a>
 
 <?php if ($area_admin): ?>
@@ -51,7 +51,10 @@ $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
     <header class="situs-header">
         <div class="wadah situs-header__isi">
             <a class="merek" href="/">Swiper Store</a>
-            <span class="situs-header__slogan">Akun premium</span>
+            <span class="situs-header__slogan">Jual akun PUBG</span>
+            <?php if (!empty($bagian_header)): ?>
+                <?php require $bagian_header; ?>
+            <?php endif; ?>
         </div>
     </header>
 <?php endif; ?>

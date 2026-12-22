@@ -2,11 +2,12 @@
 declare(strict_types=1);
 
 // Kredensial database ditulis langsung mengikuti gaya proyek PBL.
-$db_host = '127.0.0.1';
+// Di Docker, DB_HOST dan DB_SANDI dari compose.yml dipakai lebih dulu.
+$db_host = getenv('DB_HOST') ?: '127.0.0.1';
 $db_port = '5432';
 $db_nama = 'swiperstore';
 $db_pengguna = 'swiperstore';
-$db_sandi = 'swiperstore_dev';
+$db_sandi = getenv('DB_SANDI') ?: 'swiperstore_dev';
 
 try {
     $pdo = new PDO(
