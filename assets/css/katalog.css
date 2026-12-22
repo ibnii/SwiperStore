@@ -279,7 +279,12 @@ body.halaman-feed {
 
     .slide > .media {
         flex: none;
-        aspect-ratio: 16 / 9;
+    }
+
+    /* Sisakan ruang untuk harga dan tombol beli di layar yang sama. */
+    .slide > .media > img {
+        max-height: 38vh;
+        max-height: 38svh;
     }
 
     .slide__info {
@@ -324,7 +329,11 @@ body.halaman-feed {
     .slide > .media {
         flex: none;
         height: 60vh;
-        aspect-ratio: auto;
+        min-height: 0;
+    }
+
+    .slide > .media > img {
+        max-height: 60vh;
     }
 }
 

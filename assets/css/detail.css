@@ -61,6 +61,8 @@
     }
 
     .detail__media .media {
+        aspect-ratio: auto;
+        max-height: none;
         border-radius: 0;
     }
 

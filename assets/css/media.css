@@ -8,7 +8,7 @@
 .media > img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .media > iframe {
@@ -107,5 +107,20 @@
     .beli__harga {
         margin-bottom: 0.5rem;
         font-size: 1.75rem;
+    }
+}
+
+/* Foto tegak mendapat ruang lebih tinggi di ponsel supaya isinya tetap terbaca. */
+@media (max-width: 860px) {
+    .media {
+        display: grid;
+        align-items: center;
+        min-height: 56.25vw;
+    }
+
+    .media > img {
+        height: auto;
+        max-height: 55vh;
+        max-height: 55svh;
     }
 }
