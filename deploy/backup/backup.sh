@@ -8,14 +8,15 @@ set -euo pipefail
 SKRIP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${BACKUP_ENV:-${SKRIP_DIR}/backup.env}"
 
-if [[ ! -f "$ENV_FILE" ]]; then
+# Di Docker, nilainya sudah diisi compose.yml sehingga file ini tidak dibutuhkan.
+if [[ -f "$ENV_FILE" ]]; then
+    # shellcheck source=/dev/null
+    source "$ENV_FILE"
+elif [[ -z "${DB_HOST:-}" ]]; then
     echo "File konfigurasi tidak ditemukan: $ENV_FILE" >&2
     echo "Salin backup.env.example menjadi backup.env lalu isi nilainya." >&2
     exit 1
 fi
-
-# shellcheck source=/dev/null
-source "$ENV_FILE"
 
 : "${DB_HOST:?DB_HOST wajib diisi}"
 : "${DB_PORT:?DB_PORT wajib diisi}"

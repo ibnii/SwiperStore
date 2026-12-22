@@ -81,7 +81,7 @@ function normalisasi_video(string $mentah): ?array
         return [
             'penyedia' => 'tiktok',
             'tautan' => 'https://www.tiktok.com/' . $cocok[1] . '/video/' . $cocok[2],
-            'sematan' => 'https://www.tiktok.com/embed/v2/' . $cocok[2],
+            'sematan' => 'https://www.tiktok.com/player/v1/' . $cocok[2] . '?rel=0',
         ];
     }
 

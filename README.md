@@ -17,7 +17,9 @@ SwiperStore/
 ├── database/              01_schema.sql, 02_migrasi_next.sql, 03_buat_admin.php
 ├── cron/                  bersihkan.php
 ├── deploy/                nginx/, php-fpm/, backup/
-├── assets/                css/, js/, fonts/, img/
+├── docker/                image web dan PHP, IP asli pengunjung, jadwal backup
+├── compose.yml            website, database, backup, dan Cloudflare Tunnel di Docker
+├── assets/                css/, js/ (katalog.js, admin.js), fonts/, img/
 ├── storage/               uploads/ (gambar), trash/, sessions/
 ├── router.php             router server pengembangan
 ├── health.php              /api/health
@@ -91,6 +93,40 @@ Catatan: `php -S` hanya untuk pengembangan. URL bersih (tanpa `.php`) berjalan l
 4. Buka `http://localhost:8000` dan `http://localhost:8000/admin`.
 
 Perubahan kode langsung terlihat tanpa build ulang. Database dan foto tersimpan di volume Docker; `docker compose down` aman, tetapi `docker compose down -v` **menghapus semuanya**.
+
+### Membuka ke internet dengan Cloudflare Tunnel
+
+Tidak perlu membuka port atau memasang sertifikat; HTTPS ditangani Cloudflare. Website hanya bisa dibuka selama laptop menyala dan tersambung internet.
+
+1. Di dashboard Cloudflare, buka menu Tunnels (di Zero Trust, bagian Networks) dan buat tunnel jenis **Cloudflared**, misalnya bernama `swiperstore`.
+2. Salin tokennya (teks panjang berawalan `eyJ` di perintah pemasangan) ke `TUNNEL_TOKEN=` di `.env`. Token ini rahasia.
+3. Di tunnel itu, tambahkan public hostname `ss.ibni.me` dengan service `http://web:80`. Kalau catatan DNS lama untuk nama itu masih ada, hapus dulu di menu DNS.
+4. Jalankan:
+
+   ```bash
+   docker compose --profile tunnel up -d
+   ```
+
+5. Pastikan muncul `Registered tunnel connection` di `docker compose logs tunnel`, lalu buka `https://ss.ibni.me`.
+6. Di Cloudflare, aktifkan **Always Use HTTPS** (SSL/TLS, Edge Certificates).
+
+Kalau memakai domain lain, ganti juga `URL_APLIKASI` di `config/aplikasi.php`. Untuk menutup akses dari internet: `docker compose stop tunnel`.
+
+### Backup di Docker
+
+Service `backup` menyimpan database dan foto sekali sehari ke `../SwiperStore-backup/swiperstore-lokal/`, dan menghapus yang lebih tua dari 14 hari. Lokasinya bisa diganti lewat `FOLDER_BACKUP` di `.env`. Folder itu masih di laptop yang sama, jadi salin juga ke tempat lain secara berkala.
+
+Backup sekarang juga:
+
+```bash
+docker compose exec backup /skrip/backup.sh
+```
+
+Uji pemulihan ke database sementara (ganti nama filenya):
+
+```bash
+docker compose exec backup /skrip/verify-restore.sh /backup/db-20261222-210312.dump /backup/uploads-20261222-210312.tar.gz
+```
 
 ## Deploy VPS (urut)
 

@@ -25,10 +25,27 @@ services:
     volumes:
       - ./:/var/www/swiperstore:ro
       - storage:/var/www/swiperstore/storage:ro
+    networks:
+      - default
+      - terowongan
     depends_on:
       app:
         condition: service_started
         restart: true
+    restart: unless-stopped
+
+  # Membuka website ke internet: docker compose --profile tunnel up -d
+  # Jaringannya terpisah, jadi hanya web yang terjangkau, bukan database.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks:
+      - terowongan
+    depends_on:
+      - web
     restart: unless-stopped
 
   app:
@@ -44,6 +61,33 @@ services:
     init: true
     command: sh -c 'while true; do php cron/bersihkan.php; sleep 86400; done'
 
+  # Backup harian ke folder di laptop, di luar volume Docker.
+  backup:
+    image: postgres:17-alpine
+    init: true
+    entrypoint: ["bash", "/jadwal.sh"]
+    environment:
+      TZ: Asia/Jakarta
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: swiperstore
+      DB_USER: swiperstore
+      DB_PASS: ${DB_SANDI:?Salin .env.example ke .env lalu isi DB_SANDI}
+      APP_DIR: /data
+      BACKUP_DIR: /backup
+      RETENSI_HARI: 14
+    volumes:
+      - storage:/data/storage:ro
+      - ./deploy/backup:/skrip:ro
+      - ./docker/backup.sh:/jadwal.sh:ro
+      - ${FOLDER_BACKUP:-../SwiperStore-backup}/${COMPOSE_PROJECT_NAME}:/backup
+    # Image postgres selalu meminta volume data; di sini tidak dipakai.
+    tmpfs: /var/lib/postgresql/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   db:
     image: postgres:17-alpine
     environment:
@@ -58,6 +102,9 @@ services:
       interval: 3s
       retries: 20
     restart: unless-stopped
+
+networks:
+  terowongan:
 
 volumes:
   pgdata:

@@ -33,7 +33,7 @@ Katalog akun PUBG yang dikurasi dengan informasi harga dan status yang jujur, ta
 - Filter status: semua, tersedia, terjual. Paginasi server-side.
 - Aksi per akun: edit, ubah status, hapus (dengan halaman konfirmasi).
 - Form memakai CSRF token; semua output di-escape.
-- Tidak ada pencarian admin dan tidak ada aksi massal saat ini.
+- Admin bisa mencari akun; belum ada aksi massal.
 
 ## Brand Commitments
 
