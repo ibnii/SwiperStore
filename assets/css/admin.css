@@ -318,11 +318,6 @@ input[type="file"]::file-selector-button {
     white-space: nowrap;
 }
 
-.merek img,
-.auth-merek__logo {
-    border-radius: var(--r);
-}
-
 .admin-header nav {
     display: flex;
     gap: 0.125rem;
