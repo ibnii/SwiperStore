@@ -59,6 +59,7 @@ $rute = [
     '#^/admin/?$#' => ['admin/index.php', []],
     '#^/admin/login$#' => ['auth/login.php', []],
     '#^/admin/logout$#' => ['auth/logout.php', []],
+    '#^/admin/kata-sandi$#' => ['admin/kata_sandi.php', []],
     '#^/admin/akun/baru$#' => ['admin/tambah.php', []],
     '#^/admin/akun/(\d+)/edit$#' => ['admin/edit.php', ['id' => 1]],
     '#^/admin/akun/(\d+)/hapus$#' => ['admin/hapus.php', ['id' => 1]],

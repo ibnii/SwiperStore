@@ -14,6 +14,7 @@ if (!defined('APP_MULAI')) {
         </a>
         <div class="admin-header__aksi">
             <a href="/" class="admin-header__tautan">Lihat katalog</a>
+            <a href="/admin/kata-sandi" class="admin-header__tautan">Ubah kata sandi</a>
             <form action="/admin/logout" method="post">
                 <?= csrf_field() ?>
                 <button type="submit" class="tombol tombol--garis">Keluar</button>

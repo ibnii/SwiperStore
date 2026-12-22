@@ -9,7 +9,8 @@ Centang yang selesai, dan perbarui bagian "Kondisi sekarang" kalau berubah.
 - Desain katalog yang dipilih: **A, "Panggung"** (satu akun satu layar, digulir seperti feed video). Sudah terpasang di katalog dan halaman detail asli.
 - Website berjalan di laptop lewat OrbStack: http://localhost:8000 (admin di `/admin`). Cara menjalankan ada di `README.md`.
 - Database Docker masih baru: 0 akun dijual, 0 admin.
-- Desain A dan Docker sudah ada di GitHub (`main`). Tunnel, backup Docker, dan penghapusan prototipe belum di-commit; cek dengan `git status`.
+- Desain A, Docker, tunnel, dan backup sudah ada di GitHub (`main`).
+- Admin bisa mengganti kata sandi di `/admin/kata-sandi`; perangkat lain otomatis keluar.
 - Website sudah online di https://ss.ibni.me lewat Cloudflare Tunnel, selama laptop menyala.
 - Backup harian berjalan ke `../SwiperStore-backup/swiperstore-lokal/`.
 
@@ -36,7 +37,7 @@ Centang yang selesai, dan perbarui bagian "Kondisi sekarang" kalau berubah.
 ### 4. Database lama
 
 - [x] Volume `swiperstore_swiperstore_pgdata` sudah diperiksa: PostgreSQL 16 berisi 25 listing contoh dan 1 admin dari versi Next.js.
-- [ ] Hapus volumenya kalau pemilik mengizinkan. **Jangan dihapus tanpa izin.**
+- [x] Volumenya sudah dihapus dengan izin pemilik.
 
 ### 5. Merapikan
 

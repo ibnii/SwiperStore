@@ -13,7 +13,18 @@ $sandi = (string) ($argv[2] ?? '');
 
 if ($sandi === '') {
     fwrite(STDOUT, 'Kata sandi admin: ');
+    $sembunyikan = stream_isatty(STDIN);
+
+    if ($sembunyikan) {
+        shell_exec('stty -echo');
+    }
+
     $sandi = trim((string) fgets(STDIN));
+
+    if ($sembunyikan) {
+        shell_exec('stty echo');
+        fwrite(STDOUT, "\n");
+    }
 }
 
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
