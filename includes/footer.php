@@ -9,7 +9,10 @@ if (!defined('APP_MULAI')) {
 <?php if (empty($area_admin) && empty($tanpa_footer)): ?>
     <footer class="situs-footer">
         <div class="wadah situs-footer__isi">
-            <p class="merek merek--kecil">Swiper Store</p>
+            <p class="merek merek--kecil">
+                <img class="merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="40" height="40">
+                <span>Swiper Store</span>
+            </p>
             <p>Akun premium pilihan, transaksi langsung via WhatsApp.</p>
         </div>
     </footer>

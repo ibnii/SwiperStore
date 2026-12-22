@@ -9,6 +9,7 @@ if (!defined('APP_MULAI')) {
 <header class="admin-header">
     <div class="wadah admin-header__isi">
         <a class="merek" href="/admin">
+            <img class="merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="40" height="40">
             <span>Swiper Store</span>
             <span class="merek__aksen">Admin</span>
         </a>

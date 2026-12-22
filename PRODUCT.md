@@ -45,7 +45,7 @@ Katalog akun PUBG yang dikurasi dengan informasi harga dan status yang jujur, ta
 ## Evidence on Hand
 
 - Data akun nyata sudah dikosongkan pada 2026-10-24; template desain memakai data contoh sintetis.
-- Aset merek yang ada: favicon SVG, dua file font WOFF2, dan stylesheet di `assets/`.
+- Aset merek yang ada: logo dari profil TikTok @swiperstoree (`logo.webp`, `favicon.png`), dua file font WOFF2, dan stylesheet di `assets/`.
 
 ## Product Principles
 

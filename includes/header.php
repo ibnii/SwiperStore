@@ -33,7 +33,8 @@ $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
     <?php if ($area_admin): ?>
         <meta name="robots" content="noindex, nofollow">
     <?php endif; ?>
-    <link rel="icon" href="<?= e(aset('img/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="icon" href="<?= e(aset('img/favicon.png')) ?>" type="image/png">
+    <link rel="apple-touch-icon" href="<?= e(aset('img/favicon.png')) ?>">
     <link rel="preload" href="<?= e(aset('fonts/bebas-neue-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<?= e(aset('fonts/plus-jakarta-sans-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= e(aset('css/base.css')) ?>">
@@ -50,7 +51,10 @@ $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
 <?php else: ?>
     <header class="situs-header">
         <div class="wadah situs-header__isi">
-            <a class="merek" href="/">Swiper Store</a>
+            <a class="merek" href="/">
+                <img class="merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="40" height="40">
+                <span>Swiper Store</span>
+            </a>
             <span class="situs-header__slogan">Jual akun PUBG</span>
             <?php if (!empty($bagian_header)): ?>
                 <?php require $bagian_header; ?>

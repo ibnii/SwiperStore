@@ -15,7 +15,8 @@ $judul_halaman = $judul_halaman ?? 'Masuk Admin — ' . NAMA_APLIKASI;
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($judul_halaman) ?></title>
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" href="<?= e(aset('img/favicon.svg')) ?>" type="image/svg+xml">
+    <link rel="icon" href="<?= e(aset('img/favicon.png')) ?>" type="image/png">
+    <link rel="apple-touch-icon" href="<?= e(aset('img/favicon.png')) ?>">
     <link rel="preload" href="<?= e(aset('fonts/bebas-neue-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<?= e(aset('fonts/plus-jakarta-sans-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= e(aset('css/base.css')) ?>">

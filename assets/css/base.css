@@ -189,6 +189,18 @@ button {
     color: var(--champagne);
 }
 
+.merek__logo {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+}
+
+.merek--kecil .merek__logo {
+    width: 2rem;
+    height: 2rem;
+}
+
 .merek--kecil {
     font-size: 1.125rem;
 }

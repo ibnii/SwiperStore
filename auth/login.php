@@ -67,7 +67,10 @@ $judul_halaman = 'Masuk Admin — Swiper Store';
 require __DIR__ . '/../includes/auth_head.php';
 ?>
 <div class="auth-kartu">
-    <a href="/" class="auth-merek">Swiper Store</a>
+    <a href="/" class="auth-merek">
+        <img class="auth-merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="72" height="72">
+        <span>Swiper Store</span>
+    </a>
     <p class="auth-eyebrow">Panel admin</p>
     <h1 class="auth-judul">Masuk</h1>
     <p class="auth-teks">Kelola katalog akun Swiper Store.</p>
