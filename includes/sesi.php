@@ -100,8 +100,3 @@ function sesi_akhiri(PDO $pdo): void
     unset($_SESSION['token_sesi']);
     session_regenerate_id(true);
 }
-
-function sesi_bersihkan_kedaluwarsa(PDO $pdo): void
-{
-    $pdo->exec('DELETE FROM sesi_admin WHERE kedaluwarsa_pada <= CURRENT_TIMESTAMP');
-}

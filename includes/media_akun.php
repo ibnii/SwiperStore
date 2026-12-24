@@ -6,13 +6,13 @@ if (!defined('APP_MULAI')) {
     exit;
 }
 
-// Thumbnail akun dengan tombol video demo. Butuh $akun dan $malas.
+// Thumbnail akun dengan tombol video demo. Butuh $akun dan $malas; $gambar_kecil untuk mode kartu.
 // Tanpa JavaScript, tombolnya tetap membuka video di situs penyedianya.
 $video = video_tersemat($akun['penyedia_video'], $akun['tautan_video']);
 ?>
 <div class="media">
     <img
-        src="<?= e(url_media($akun['jalur_gambar'])) ?>"
+        src="<?= e(empty($gambar_kecil) ? url_media($akun['jalur_gambar']) : url_media_kecil($akun['jalur_gambar'])) ?>"
         alt="Thumbnail <?= e($akun['judul']) ?>"
         <?= $malas ? 'loading="lazy"' : 'fetchpriority="high"' ?>
     >

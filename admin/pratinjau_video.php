@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Dipanggil admin.js: mengubah URL video menjadi alamat pemutar dengan aturan yang sama seperti saat menyimpan.
-require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/video.php';
 
 header('Content-Type: application/json; charset=utf-8');

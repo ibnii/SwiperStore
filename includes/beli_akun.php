@@ -6,10 +6,10 @@ if (!defined('APP_MULAI')) {
     exit;
 }
 
-// Kode, status, harga, dan tombol beli. Butuh $akun.
+// Kode, status, harga, dan tombol beli. Butuh $akun; $kata berisi kata yang dicari, kalau ada.
 ?>
 <p class="beli__meta">
-    <span><?= e($akun['kode']) ?></span>
+    <span><?= sorot($akun['kode'], $kata ?? []) ?></span>
     <span class="beli__status<?= $akun['terjual'] ? ' beli__status--terjual' : '' ?>"><?= $akun['terjual'] ? 'Terjual' : 'Tersedia' ?></span>
 </p>
 <p class="beli__harga<?= $akun['terjual'] ? ' beli__harga--terjual' : '' ?>"><?= e(rupiah($akun['harga'])) ?></p>

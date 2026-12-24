@@ -5,6 +5,9 @@ const MEDIA_MAKS_BYTE = 8 * 1024 * 1024;
 const MEDIA_MAKS_PIKSEL = 40000000;
 const MEDIA_MAKS_SISI = 1600;
 const MEDIA_KUALITAS_WEBP = 80;
+const MEDIA_SISI_KECIL = 640;
+const MEDIA_SISI_BAGIKAN = 1200;
+const MEDIA_MAKS_BAGIKAN = 300 * 1024;
 
 /** Pesannya aman ditampilkan ke admin; galat lain, termasuk dari database, tidak. */
 class GalatGambar extends RuntimeException
@@ -34,7 +37,25 @@ function jalur_media_aman(string $relatif): bool
         }
     }
 
-    return str_ends_with($segmen[array_key_last($segmen)], '.webp');
+    return preg_match('/(?:\.webp|-bagikan\.jpg)$/D', $relatif) === 1;
+}
+
+/** Salinan kecil untuk kartu, daftar, dan latar buram. */
+function jalur_kecil(string $jalur): string
+{
+    return substr($jalur, 0, -strlen('.webp')) . '-kecil.webp';
+}
+
+/** Salinan JPG untuk pratinjau link: tidak semua aplikasi chat membaca WebP. */
+function jalur_bagikan(string $jalur): string
+{
+    return substr($jalur, 0, -strlen('.webp')) . '-bagikan.jpg';
+}
+
+/** Foto lama yang belum punya salinan kecil memakai foto aslinya. */
+function url_media_kecil(string $jalur): string
+{
+    return url_media(path_gambar_absolut(jalur_kecil($jalur)) !== null ? jalur_kecil($jalur) : $jalur);
 }
 
 function path_gambar_absolut(string $relatif): ?string
@@ -107,32 +128,98 @@ function perbaiki_orientasi(GdImage $gambar, string $path, int $tipe): GdImage
     $exif = @exif_read_data($path);
     $orientasi = (int) ($exif['Orientation'] ?? 1);
 
-    if ($orientasi === 1) {
-        return $gambar;
-    }
+    return putar_orientasi($gambar, $orientasi);
+}
 
-    $hasil = $gambar;
-
+/** Orientation EXIF: 2, 4, 5, dan 7 tercermin; sisanya hanya terputar. */
+function putar_orientasi(GdImage $gambar, int $orientasi): GdImage
+{
     if (in_array($orientasi, [2, 4, 5, 7], true)) {
         imageflip($gambar, in_array($orientasi, [2, 5], true) ? IMG_FLIP_HORIZONTAL : IMG_FLIP_VERTICAL);
     }
 
     $sudut = match ($orientasi) {
-        3, 4 => 180,
-        5, 6 => -90,
-        7, 8 => 90,
+        3 => 180,
+        6 => -90,
+        5, 7, 8 => 90,
         default => 0,
     };
+    $diputar = $sudut === 0 ? false : imagerotate($gambar, $sudut, 0);
 
-    if ($sudut !== 0) {
-        $diputar = imagerotate($gambar, $sudut, 0);
+    return $diputar === false ? $gambar : $diputar;
+}
 
-        if ($diputar !== false) {
-            $hasil = $diputar;
-        }
+/** Diperkecil sampai sisi terpanjangnya pas; gambar yang sudah lebih kecil tidak diperbesar. */
+function perkecil_gambar(GdImage $gambar, int $sisi): GdImage
+{
+    $lebar = imagesx($gambar);
+    $tinggi = imagesy($gambar);
+    $skala = $sisi / max($lebar, $tinggi);
+
+    if ($skala >= 1) {
+        return $gambar;
     }
 
+    $hasil = imagescale($gambar, max(1, (int) round($lebar * $skala)), max(1, (int) round($tinggi * $skala)), IMG_BILINEAR_FIXED);
+
+    if ($hasil === false) {
+        throw new GalatGambar('Gambar gagal diperkecil.');
+    }
+
+    imagealphablending($hasil, false);
+    imagesavealpha($hasil, true);
+
     return $hasil;
+}
+
+/** Ditulis ke .tmp dulu supaya berkas setengah jadi tidak pernah terbaca pengunjung. */
+function tulis_gambar(string $tujuan, callable $tulis): bool
+{
+    $sementara = $tujuan . '.tmp';
+
+    if ($tulis($sementara) && chmod($sementara, 0640) && rename($sementara, $tujuan)) {
+        return true;
+    }
+
+    @unlink($sementara);
+
+    return false;
+}
+
+/** Membuat salinan kecil dan salinan pratinjau link di samping foto utama. */
+function buat_turunan(GdImage $gambar, string $path): bool
+{
+    try {
+        $kecil = perkecil_gambar($gambar, MEDIA_SISI_KECIL);
+        $sumber = perkecil_gambar($gambar, MEDIA_SISI_BAGIKAN);
+    } catch (GalatGambar) {
+        return false;
+    }
+
+    $berhasil = tulis_gambar(jalur_kecil($path), static fn (string $berkas): bool => imagewebp($kecil, $berkas, MEDIA_KUALITAS_WEBP));
+
+    // JPG tidak punya transparansi, jadi bagian tembus pandang diisi hitam seperti latar katalog.
+    $bagikan = imagecreatetruecolor(imagesx($sumber), imagesy($sumber));
+    imagecopy($bagikan, $sumber, 0, 0, 0, 0, imagesx($sumber), imagesy($sumber));
+
+    // WhatsApp sering melewati gambar pratinjau di atas 300 KB.
+    $tulis = static function (string $berkas) use ($bagikan): bool {
+        foreach ([82, 70, 55, 40] as $kualitas) {
+            if (!imagejpeg($bagikan, $berkas, $kualitas)) {
+                return false;
+            }
+
+            clearstatcache(true, $berkas);
+
+            if (filesize($berkas) <= MEDIA_MAKS_BAGIKAN) {
+                break;
+            }
+        }
+
+        return true;
+    };
+
+    return tulis_gambar(jalur_bagikan($path), $tulis) && $berhasil;
 }
 
 function simpan_gambar_akun(array $berkas): array
@@ -195,26 +282,7 @@ function simpan_gambar_akun(array $berkas): array
             imagesavealpha($gambar, true);
         }
 
-        $lebar = imagesx($gambar);
-        $tinggi = imagesy($gambar);
-        $skala = min(1, MEDIA_MAKS_SISI / max($lebar, $tinggi));
-
-        if ($skala < 1) {
-            $lebar_baru = max(1, (int) round($lebar * $skala));
-            $tinggi_baru = max(1, (int) round($tinggi * $skala));
-            $diubah = imagescale($gambar, $lebar_baru, $tinggi_baru, IMG_BILINEAR_FIXED);
-
-            if ($diubah === false) {
-                throw new GalatGambar('Gambar gagal diperkecil.');
-            }
-
-            $gambar = $diubah;
-
-            if ($tipe === IMAGETYPE_PNG || $tipe === IMAGETYPE_WEBP) {
-                imagealphablending($gambar, false);
-                imagesavealpha($gambar, true);
-            }
-        }
+        $gambar = perkecil_gambar($gambar, MEDIA_MAKS_SISI);
 
         $folder_relatif = 'listings/' . date('Y/m');
         $folder = folder_unggahan() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $folder_relatif);
@@ -226,18 +294,14 @@ function simpan_gambar_akun(array $berkas): array
         $nama = bin2hex(random_bytes(16)) . '.webp';
         $jalur_relatif = $folder_relatif . '/' . $nama;
         $tujuan = $folder . DIRECTORY_SEPARATOR . $nama;
-        $sementara = $tujuan . '.tmp';
 
-        if (!imagewebp($gambar, $sementara, MEDIA_KUALITAS_WEBP)) {
-            @unlink($sementara);
-            throw new GalatGambar('Gambar gagal dikonversi ke WebP.');
+        if (!tulis_gambar($tujuan, static fn (string $berkas): bool => imagewebp($gambar, $berkas, MEDIA_KUALITAS_WEBP))) {
+            throw new GalatGambar('Gambar gagal disimpan sebagai WebP.');
         }
 
-        chmod($sementara, 0640);
-
-        if (!rename($sementara, $tujuan)) {
-            @unlink($sementara);
-            throw new GalatGambar('Gambar gagal disimpan.');
+        // Tanpa salinan, katalog tetap jalan dengan foto asli, jadi akunnya tetap disimpan.
+        if (!buat_turunan($gambar, $tujuan)) {
+            error_log('Salinan gambar gagal dibuat: ' . $jalur_relatif);
         }
 
         return ['jalur' => $jalur_relatif, 'path' => $tujuan];
@@ -253,6 +317,9 @@ function hapus_gambar_akun(string $jalur): void
     if ($path === null) {
         return;
     }
+
+    @unlink(jalur_kecil($path));
+    @unlink(jalur_bagikan($path));
 
     $folder_trash = __DIR__ . '/../storage/trash';
 

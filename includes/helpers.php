@@ -83,6 +83,11 @@ function flash(string $jenis, string $pesan): void
 /** Pop-up di pojok kanan atas; notif.js menutupnya otomatis. */
 function tampil_flash(): void
 {
+    // Halaman yang diambil admin.js di latar belakang tidak terlihat, jadi pesannya disimpan untuk halaman berikutnya.
+    if (isset($_SERVER['HTTP_X_LATAR'])) {
+        return;
+    }
+
     $daftar = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
 
@@ -160,16 +165,13 @@ function post_terlalu_besar(): bool
     return $batas > 0 && $panjang > $batas;
 }
 
-function tautan_kembali(string $bawaan = '/'): string
+/** Data terstruktur untuk mesin pencari. Tanda < di-escape supaya isinya tidak bisa menutup tag script. */
+function json_ld(array $data): string
 {
-    $referer = $_SERVER['HTTP_REFERER'] ?? '';
-
-    if ($referer === '') {
-        return $bawaan;
-    }
-
-    $host = parse_url($referer, PHP_URL_HOST);
-    $host_sendiri = parse_url(URL_APLIKASI, PHP_URL_HOST);
-
-    return $host === $host_sendiri ? $referer : $bawaan;
+    return '<script type="application/ld+json">'
+        . json_encode(
+            ['@context' => 'https://schema.org'] + $data,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR,
+        )
+        . '</script>';
 }

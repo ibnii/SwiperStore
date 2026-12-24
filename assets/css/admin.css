@@ -22,6 +22,7 @@
     --garis-halus: light-dark(#dfe5f0, #262c36);
     --sorot: light-dark(#f3f6fb, #151b23);
     --terpilih: light-dark(#dde5f6, #17273f);
+    --sorot-cari: light-dark(#c2d2f8, #1f4b87);
     --aksen: light-dark(#1d2f6f, #4493f8);
     --tab: light-dark(#1d2f6f, #f78166);
     --utama: light-dark(#1d2f6f, #238636);
@@ -688,6 +689,15 @@ input[type="file"]::file-selector-button {
 .baris__kode {
     color: var(--redup);
     font-size: 0.8125rem;
+}
+
+/* Kata yang dicari. Biru, karena kuning sudah berarti harga akun yang tersedia. */
+.sorot {
+    padding-inline: 0.125em;
+    border-radius: 0.125rem;
+    background: var(--sorot-cari);
+    box-shadow: inset 0 -2px var(--aksen);
+    color: var(--tinta);
 }
 
 .baris__angka {

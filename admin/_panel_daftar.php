@@ -8,6 +8,7 @@ if (!defined('APP_MULAI')) {
 
 // Panel kiri. Butuh $filter, $hasil, dan $id_terpilih.
 $cari_aktif = $filter['q'] !== '';
+$kata = kata_cari($filter['q']);
 $mulai = $hasil['total'] > 0 ? (($hasil['halaman'] - 1) * AKUN_ADMIN_PER_HALAMAN) + 1 : 0;
 $selesai = min($hasil['halaman'] * AKUN_ADMIN_PER_HALAMAN, $hasil['total']);
 $tab = [
@@ -79,10 +80,10 @@ $tab = [
                                 href="<?= e(tautan_admin($filter, '/admin/akun/' . $item['id'] . '/edit')) ?>"
                                 <?= $item['id'] === $id_terpilih ? 'aria-current="true"' : '' ?>
                             >
-                                <img src="<?= e(url_media($item['jalur_gambar'])) ?>" alt="" width="56" height="44" loading="lazy">
+                                <img src="<?= e(url_media_kecil($item['jalur_gambar'])) ?>" alt="" width="56" height="44" loading="lazy">
                                 <span class="baris__teks">
-                                    <span class="baris__judul"><?= e($item['judul']) ?></span>
-                                    <span class="baris__kode"><?= e($item['kode']) ?></span>
+                                    <span class="baris__judul"><?= sorot($item['judul'], $kata) ?></span>
+                                    <span class="baris__kode"><?= sorot($item['kode'], $kata) ?></span>
                                 </span>
                                 <span class="baris__angka">
                                     <span class="baris__harga"><?= e(rupiah($item['harga'])) ?></span>

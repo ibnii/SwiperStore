@@ -13,12 +13,39 @@ if ($akun === null) {
     exit;
 }
 
-$deskripsi_meta = potong_teks($akun['deskripsi'], 160);
+$jalur_kanonik = '/akun/' . $akun['kode'];
+$judul_halaman = $akun['judul'] . ' · Akun PUBG ' . $akun['kode'] . ' — Swiper Store';
+$judul_bagikan = $akun['judul'];
+$deskripsi_halaman = potong_teks(
+    ($akun['terjual'] ? 'Sudah terjual' : rupiah($akun['harga'])) . ' · ' . $akun['kode'] . '. ' . $akun['deskripsi'],
+    160,
+);
 
-$judul_halaman = $akun['kode'] . ' · ' . $akun['judul'] . ' — Swiper Store';
-$deskripsi_halaman = $deskripsi_meta;
-$og_gambar = URL_APLIKASI . url_media($akun['jalur_gambar']);
-$og_gambar_alt = $akun['judul'];
+// Tanpa salinan JPG dipakai foto aslinya, dan tanpa foto sama sekali dipakai gambar pratinjau toko.
+foreach ([jalur_bagikan($akun['jalur_gambar']), $akun['jalur_gambar']] as $jalur_og) {
+    $path_og = path_gambar_absolut($jalur_og);
+    $ukuran_og = $path_og === null ? false : getimagesize($path_og);
+
+    if ($ukuran_og !== false) {
+        $og_gambar = [URL_APLIKASI . url_media($jalur_og), $ukuran_og[0], $ukuran_og[1], $akun['judul']];
+        break;
+    }
+}
+
+$data_terstruktur = [
+    '@type' => 'Product',
+    'name' => $akun['judul'],
+    'description' => potong_teks($akun['deskripsi'], 500),
+    'sku' => $akun['kode'],
+    'image' => $og_gambar[0] ?? URL_APLIKASI . aset('img/bagikan.jpg'),
+    'offers' => [
+        '@type' => 'Offer',
+        'url' => URL_APLIKASI . $jalur_kanonik,
+        'price' => $akun['harga'],
+        'priceCurrency' => 'IDR',
+        'availability' => 'https://schema.org/' . ($akun['terjual'] ? 'SoldOut' : 'InStock'),
+    ],
+];
 $gaya = ['media', 'detail'];
 $skrip = ['katalog'];
 $malas = false;

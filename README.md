@@ -13,15 +13,17 @@ SwiperStore/
 ├── auth/                  login.php, logout.php
 ├── admin/                 index.php, tambah.php, edit.php, hapus.php, status.php, kata_sandi.php, pratinjau_video.php, dan potongan berawalan _
 ├── config/                koneksi.php, aplikasi.php
-├── includes/              bootstrap, helper, sesi, auth, media, video, WhatsApp, query akun
+├── includes/              bootstrap, helper, sesi, auth, pencarian, media, video, WhatsApp, query akun
 ├── database/              01_schema.sql, 02_migrasi_next.sql, 03_buat_admin.php
-├── cron/                  bersihkan.php
+├── cron/                  bersihkan.php, buat_turunan.php
 ├── deploy/                nginx/, php-fpm/, backup/
 ├── docker/                image web dan PHP, IP asli pengunjung, jadwal backup
 ├── compose.yml            website, database, backup, dan Cloudflare Tunnel di Docker
 ├── assets/                css/, js/ (katalog.js, admin.js), fonts/, img/
 ├── storage/               uploads/ (gambar), trash/, sessions/
 ├── router.php             router server pengembangan
+├── tests/                 unit.php, integrasi.sh
+├── sitemap.php            /sitemap.xml
 ├── health.php              /api/health
 └── 404.php
 ```
@@ -92,7 +94,7 @@ Catatan: `php -S` hanya untuk pengembangan. URL bersih (tanpa `.php`) berjalan l
 
 4. Buka `http://localhost:8000` dan `http://localhost:8000/admin`.
 
-Perubahan kode langsung terlihat tanpa build ulang. Database dan foto tersimpan di volume Docker; `docker compose down` aman, tetapi `docker compose down -v` **menghapus semuanya**.
+Perubahan kode langsung terlihat tanpa build ulang, kecuali konfigurasi Nginx dan PHP: jalankan lagi perintah di langkah 2. Database dan foto tersimpan di volume Docker; `docker compose down` aman, tetapi `docker compose down -v` **menghapus semuanya**.
 
 ### Membuka ke internet dengan Cloudflare Tunnel
 
@@ -110,7 +112,7 @@ Tidak perlu membuka port atau memasang sertifikat; HTTPS ditangani Cloudflare. W
 5. Pastikan muncul `Registered tunnel connection` di `docker compose logs tunnel`, lalu buka `https://ss.ibni.me`.
 6. Di Cloudflare, aktifkan **Always Use HTTPS** (SSL/TLS, Edge Certificates).
 
-Kalau memakai domain lain, ganti juga `URL_APLIKASI` di `config/aplikasi.php`. Untuk menutup akses dari internet: `docker compose stop tunnel`.
+Kalau memakai domain lain, ganti juga `URL_APLIKASI` di `config/aplikasi.php` dan alamat sitemap di `robots.txt`. Untuk menutup akses dari internet: `docker compose stop tunnel`.
 
 ### Backup di Docker
 
@@ -176,7 +178,7 @@ docker compose exec backup /skrip/verify-restore.sh /backup/db-20261222-210312.d
    0 2 * * * /var/www/swiperstore/deploy/backup/backup.sh >> /var/log/swiperstore-backup.log 2>&1
    ```
 
-8. Aktifkan HTTPS dengan Certbot, lalu buka baris HSTS di blok Nginx.
+8. Aktifkan HTTPS dengan Certbot. Nginx mengirim HSTS 30 hari, jadi setelah dibuka lewat HTTPS, situs harus tetap memakai HTTPS.
 
 ## Pembersihan otomatis
 
@@ -186,6 +188,30 @@ docker compose exec backup /skrip/verify-restore.sh /backup/db-20261222-210312.d
 - file sesi PHP yang lebih tua dari 7 hari,
 - catatan `percobaan_login` yang lebih tua dari 1 hari,
 - sesi admin yang sudah kedaluwarsa.
+
+## Gambar turunan
+
+Setiap foto yang diunggah disimpan bersama dua salinan: `-kecil.webp` (640 px) untuk kartu dan daftar, dan `-bagikan.jpg` (1200 px, dibuat di bawah 300 KB) untuk pratinjau link di WhatsApp. Foto yang diunggah sebelum fitur ini ada dilengkapi dengan:
+
+```bash
+docker compose exec -u www-data app php cron/buat_turunan.php
+```
+
+Di VPS: `sudo -u www-data php cron/buat_turunan.php`.
+
+## Tes
+
+Tes fungsi, tanpa database:
+
+```bash
+php tests/unit.php
+```
+
+Tes alur lengkap (login, edit, unggah, pencarian, SEO, trash) di stack Docker terpisah, yang dihapus lagi setelah selesai. Data toko asli tidak disentuh:
+
+```bash
+tests/integrasi.sh
+```
 
 ## Backup dan uji restore
 
@@ -206,5 +232,6 @@ deploy/backup/verify-restore.sh /var/backups/swiperstore/db-20261024-020000.dump
 - Setiap form memakai CSRF token.
 - Login dibatasi 5 percobaan per IP dan 10 per email dalam 15 menit.
 - Unggahan hanya JPG/PNG/WebP, maksimal 8 MB dan 40 MP; gambar diperkecil ke sisi maksimal 1600 px lalu dikonversi ke WebP.
-- Header keamanan dan CSP dipasang di PHP dan Nginx.
-- Folder `config/`, `includes/`, `database/`, `cron/`, `deploy/`, dan `storage/` tidak boleh diakses langsung dari web.
+- Header keamanan dan CSP dipasang di Nginx, dan di PHP untuk server pengembangan. Kalau CSP diubah, ubah di keduanya.
+- Cookie sesi hanya dibuat di area admin; pengunjung katalog tidak mendapat sesi.
+- Folder `config/`, `includes/`, `database/`, `cron/`, `deploy/`, `docker/`, `tests/`, dan `storage/` tidak boleh diakses langsung dari web.

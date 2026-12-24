@@ -1,0 +1,140 @@
+<?php
+declare(strict_types=1);
+
+// Tes fungsi murni, tanpa database: php tests/unit.php
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+define('APP_MULAI', true);
+
+require_once __DIR__ . '/../config/aplikasi.php';
+require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/akun.php';
+require_once __DIR__ . '/../includes/whatsapp.php';
+
+$gagal = 0;
+
+function cek(string $nama, mixed $harus, callable $jalankan): void
+{
+    global $gagal;
+
+    try {
+        $dapat = $jalankan();
+    } catch (Throwable $e) {
+        $dapat = $e::class . ': ' . $e->getMessage();
+    }
+
+    if ($dapat === $harus) {
+        echo "LOLOS  {$nama}\n";
+        return;
+    }
+
+    $gagal++;
+    echo "GAGAL  {$nama}\n       harus " . var_export($harus, true) . "\n       dapat " . var_export($dapat, true) . "\n";
+}
+
+function isian(array $ubah = []): array
+{
+    return $ubah + [
+        'judul' => 'M416 Glacier Conqueror',
+        'deskripsi' => 'Skin lengkap, tier Conqueror.',
+        'harga' => '1.500.000',
+        'tautan_video' => 'https://youtu.be/dQw4w9WgXcQ',
+    ];
+}
+
+/* Harga */
+$harga = static fn (string $teks): callable => static fn () => validasi_akun(isian(['harga' => $teks]));
+cek('harga dengan titik ribuan', 1500000, static fn () => $harga('1.500.000')()['data']['harga']);
+cek('harga tanpa titik', 1500000, static fn () => $harga('1500000')()['data']['harga']);
+
+foreach (['1.50', '1,5', '-5', '0', '1000000001', '', 'abc'] as $salah) {
+    cek("harga '{$salah}' ditolak", true, static fn () => isset($harga($salah)()['errors']['harga']));
+}
+
+cek('filter harga menerima tulisan Rp', 1500000, static fn () => normalkan_harga_filter('Rp1.500.000'));
+cek('filter harga nol berarti tanpa batas', null, static fn () => normalkan_harga_filter('0'));
+cek('titik ribuan', '1.500.000', static fn () => titik_ribuan('1500000'));
+
+/* Video */
+$sematan = static fn (string $url): callable => static fn () => normalisasi_video($url)['sematan'] ?? null;
+$youtube = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&playsinline=1';
+cek('video youtu.be', $youtube, $sematan('https://youtu.be/dQw4w9WgXcQ?si=abc'));
+cek('video YouTube Shorts', $youtube, $sematan('https://www.youtube.com/shorts/dQw4w9WgXcQ'));
+cek('video TikTok', 'https://www.tiktok.com/player/v1/7123456789012345678?rel=0', $sematan('https://www.tiktok.com/@toko/video/7123456789012345678'));
+cek('video Google Drive', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMn/preview', $sematan('https://drive.google.com/file/d/1AbCdEfGhIjKlMn/view?usp=sharing'));
+
+foreach (['http://youtu.be/dQw4w9WgXcQ', 'https://contoh.com/video', 'https://youtube.com.contoh.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)'] as $asing) {
+    cek("video {$asing} ditolak", null, $sematan($asing));
+}
+
+/* Pencarian */
+cek('kata dipisah, huruf kecil, tanpa ganda', ['glacier', 'm416'], static fn () => kata_cari("  Glacier   M416 glacier\n"));
+cek('pencarian kosong', [], static fn () => kata_cari('   '));
+cek('setiap kata harus cocok di salah satu kolom', [
+    "(judul ILIKE ? ESCAPE '\\' OR kode ILIKE ? ESCAPE '\\') AND (judul ILIKE ? ESCAPE '\\' OR kode ILIKE ? ESCAPE '\\')",
+    ['%glacier%', '%glacier%', '%50\\%%', '%50\\%%'],
+], static fn () => kondisi_cari(['glacier', '50%'], ['judul', 'kode']));
+
+foreach (['swp10', 'swp-10', '10', 'swp-0010'] as $kode) {
+    cek("'{$kode}' dikenali sebagai kode", 'SWP-0010', static fn () => kode_dari_kata($kode));
+}
+
+cek('kata biasa bukan kode', null, static fn () => kode_dari_kata('m416'));
+
+/* Sorotan */
+cek('sorot mempertahankan huruf asli', 'Skin <mark class="sorot">Glacier</mark> Max', static fn () => sorot('Skin Glacier Max', ['glacier']));
+cek('kata yang berdampingan menjadi satu sorotan', '<mark class="sorot">M416 Glacier</mark> Max <mark class="sorot">M416</mark>', static fn () => sorot('M416 Glacier Max M416', ['glacier', 'm416']));
+cek('sorot tanpa kata sama dengan escape', 'A &amp; B', static fn () => sorot('A & B', []));
+cek('sorot tidak membuka celah HTML', '&lt;b&gt;<mark class="sorot">amp</mark>&amp;&lt;/b&gt;', static fn () => sorot('<b>amp&</b>', ['amp']));
+cek('kata berupa HTML ikut di-escape', '<mark class="sorot">&lt;b&gt;</mark>x', static fn () => sorot('<b>x', ['<b>']));
+cek('kata terpanjang menang', '<mark class="sorot">Glacier</mark>', static fn () => sorot('Glacier', ['gla', 'glacier']));
+cek('karakter regex dianggap biasa', '<mark class="sorot">50%+</mark> (x)', static fn () => sorot('50%+ (x)', ['50%+']));
+cek('satu huruf tidak disorot', 'banana', static fn () => sorot('banana', ['a']));
+cek('kode singkat menyorot kode penuh', '<mark class="sorot">SWP-0010</mark>', static fn () => sorot('SWP-0010', ['swp10']));
+
+$panjang = 'Akun lama dengan banyak skin langka dan rank tinggi sejak musim pertama, bonus M416 Glacier level tujuh.';
+cek('cuplikan dimulai di dekat kata yang cocok', true, static function () use ($panjang): bool {
+    $hasil = cuplikan($panjang, ['glacier']);
+
+    return str_starts_with($hasil, '…') && mb_stripos($hasil, 'Glacier') < 40 && str_ends_with($hasil, 'level tujuh.');
+});
+cek('cuplikan tidak memotong kata pertama', true, static fn () => preg_match('/^…(\S+)/u', cuplikan($panjang, ['glacier']), $c) === 1 && preg_match('/\b' . $c[1] . '\b/u', $panjang) === 1);
+cek('kata di awal teks tidak dipotong', $panjang, static fn () => cuplikan($panjang, ['akun']));
+
+/* Media */
+cek('jalur gambar normal', true, static fn () => jalur_media_aman('listings/2026/12/ab12.webp'));
+cek('jalur gambar pratinjau link', true, static fn () => jalur_media_aman('listings/2026/12/ab12-bagikan.jpg'));
+
+foreach (['listings/../config/x.webp', '../x.webp', 'listings/x.php', 'listings/.x.webp', 'lain/x.webp', 'listings/x.jpg'] as $bahaya) {
+    cek("jalur {$bahaya} ditolak", false, static fn () => jalur_media_aman($bahaya));
+}
+
+cek('nama gambar kecil', 'listings/2026/12/ab12-kecil.webp', static fn () => jalur_kecil('listings/2026/12/ab12.webp'));
+cek('nama gambar pratinjau', 'listings/2026/12/ab12-bagikan.jpg', static fn () => jalur_bagikan('listings/2026/12/ab12.webp'));
+
+// Piksel 1 2 / 3 4 yang disimpan kamera, dan hasil yang benar untuk tiap nilai Orientation EXIF.
+foreach ([1 => '1234', 2 => '2143', 3 => '4321', 4 => '3412', 5 => '1324', 6 => '3142', 7 => '4231', 8 => '2413'] as $orientasi => $benar) {
+    cek("orientasi foto {$orientasi}", $benar, static function () use ($orientasi): string {
+        $gambar = imagecreatetruecolor(2, 2);
+
+        foreach ([[0, 0, 1], [1, 0, 2], [0, 1, 3], [1, 1, 4]] as [$x, $y, $warna]) {
+            imagesetpixel($gambar, $x, $y, $warna);
+        }
+
+        $hasil = putar_orientasi($gambar, $orientasi);
+
+        return imagecolorat($hasil, 0, 0) . imagecolorat($hasil, 1, 0) . imagecolorat($hasil, 0, 1) . imagecolorat($hasil, 1, 1);
+    });
+}
+
+/* Data terstruktur */
+cek('JSON-LD tidak bisa menutup tag script', false, static fn () => str_contains(json_ld(['name' => '</script><b>']), '</script><b>'));
+
+/* WhatsApp */
+cek('nomor 08 menjadi 628', '6281234567890', static fn () => normalisasi_nomor_wa('0812-3456-7890'));
+
+echo $gagal === 0 ? "Semua lolos.\n" : "{$gagal} gagal.\n";
+exit($gagal === 0 ? 0 : 1);

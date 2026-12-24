@@ -16,7 +16,7 @@ function tolak_404(): never
     exit;
 }
 
-foreach (['/config/', '/includes/', '/database/', '/cron/', '/deploy/', '/storage/'] as $privat) {
+foreach (['/config/', '/includes/', '/database/', '/cron/', '/deploy/', '/docker/', '/storage/', '/tests/'] as $privat) {
     if (str_starts_with($jalur, $privat)) {
         tolak_404();
     }
@@ -52,7 +52,7 @@ if (str_starts_with($jalur, '/media/')) {
         tolak_404();
     }
 
-    header('Content-Type: image/webp');
+    header('Content-Type: ' . (str_ends_with($berkas, '.jpg') ? 'image/jpeg' : 'image/webp'));
     header('Cache-Control: public, max-age=2592000, immutable');
     readfile($berkas);
     exit;
@@ -60,6 +60,7 @@ if (str_starts_with($jalur, '/media/')) {
 
 $rute = [
     '#^/$#' => ['index.php', []],
+    '#^/sitemap\.xml$#' => ['sitemap.php', []],
     '#^/api/health$#' => ['health.php', []],
     '#^/admin/?$#' => ['admin/index.php', []],
     '#^/admin/login$#' => ['auth/login.php', []],

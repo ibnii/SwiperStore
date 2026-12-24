@@ -15,6 +15,8 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    // Status dan harga harus selalu terbaru, tetapi tombol Kembali boleh memakai halaman yang tadi.
+    header('Cache-Control: no-cache');
     header(
         "Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; "
         . "style-src 'self'; script-src 'self'; "
@@ -22,5 +24,3 @@ if (PHP_SAPI !== 'cli' && !headers_sent()) {
         . "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
     );
 }
-
-mulai_sesi();

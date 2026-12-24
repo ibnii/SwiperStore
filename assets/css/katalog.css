@@ -301,6 +301,13 @@ body.halaman-feed {
     overflow-wrap: anywhere;
 }
 
+/* Bebas Neue hanya punya huruf besar: sorotan setinggi hurufnya supaya tidak menabrak baris di bawahnya. */
+:is(.slide__judul, .kartu__judul) .sorot {
+    padding: 0 0.07em;
+    border-radius: 0;
+    background: linear-gradient(rgba(212, 175, 55, 0.3) 0 0) 0 0.13em / 100% 0.84em no-repeat;
+}
+
 .slide__judul a:hover {
     color: var(--champagne);
 }
@@ -356,6 +363,39 @@ body.halaman-feed {
     padding: 0.25rem 0.75rem 0.625rem;
     font-size: 0.875rem;
     color: var(--muted);
+}
+
+/* Saat mencari, hitungan berisi kata kunci dan tautan untuk kembali ke semua akun. */
+.rel__hitungan:has(a),
+.kartu-hitungan:has(a) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1rem;
+    padding-block: 0 0.375rem;
+}
+
+.rel__hitungan span,
+.kartu-hitungan span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--foreground);
+}
+
+.rel__hitungan a,
+.kartu-hitungan a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    color: var(--champagne);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
+.rel__hitungan a:hover,
+.kartu-hitungan a:hover {
+    color: var(--foreground);
 }
 
 .rel ul {
@@ -438,6 +478,11 @@ body.halaman-feed {
 .rel__akun[aria-current] {
     background: var(--gold);
     color: var(--background);
+}
+
+/* Di atas emas, sorotan dibalik menjadi emas di atas hitam. */
+.rel__akun[aria-current] .sorot {
+    background: var(--background);
 }
 
 .rel__akun[aria-current] .rel__harga {
@@ -532,6 +577,29 @@ body.halaman-feed {
     font-weight: 400;
     line-height: 1;
     overflow-wrap: anywhere;
+}
+
+/* Potongan deskripsi, hanya saat kata yang dicari tidak ada di judul. */
+.kartu__judul:has(+ .kartu__cocok) {
+    margin-bottom: 0;
+    padding-bottom: 0.375rem;
+}
+
+.kartu__cocok {
+    display: -webkit-box;
+    margin-bottom: auto;
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #cfc9bd;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.kartu__cocok + .beli__meta {
+    margin-top: 0.75rem;
 }
 
 /* Seluruh kartu membuka detail; tombol video dan beli tetap di atasnya. */

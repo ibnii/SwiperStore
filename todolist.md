@@ -28,7 +28,7 @@ Centang yang selesai, dan perbarui bagian "Kondisi sekarang" kalau berubah.
 - [x] Di dashboard Cloudflare, tambahkan public hostname `ss.ibni.me` ke `http://web:80`. Website sudah dicek dari internet.
 - [ ] Coba login admin dan unggah foto lewat `https://ss.ibni.me`.
 - [ ] Buat ulang token tunnel (sempat dikirim lewat chat), lalu ganti di `.env`.
-- [ ] Aktifkan Always Use HTTPS di Cloudflare.
+- [x] Aktifkan Always Use HTTPS di Cloudflare. Dicek 24 Desember 2026: HTTP dialihkan ke HTTPS.
 
 ### 3. Commit dan push
 
@@ -94,6 +94,7 @@ Dikerjakan saat toko mulai berkembang. Pemilik yang menentukan waktunya.
 | `includes/media_akun.php` | Thumbnail dan tombol video demo |
 | `includes/beli_akun.php` | Kode, status, harga, dan tombol WhatsApp |
 | `includes/saring_katalog.php` | Pencarian dan filter di header |
+| `includes/cari.php` | Pencarian per kata, sorotan, dan cuplikan deskripsi |
 | `assets/css/katalog.css`, `detail.css`, `media.css` | Gaya katalog, detail, dan bagian yang dipakai bersama |
 | `assets/js/katalog.js` | Filter otomatis, pemutar video, dan penanda akun aktif |
 | `compose.yml`, `docker/` | Website, tunnel, dan backup di Docker |

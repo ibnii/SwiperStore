@@ -113,6 +113,16 @@ button {
     cursor: pointer;
 }
 
+/* Kata yang dicari. */
+.sorot {
+    padding: 0.0625em 0.1875em;
+    border-radius: 0.1875em;
+    background: rgba(212, 175, 55, 0.3);
+    color: var(--champagne);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
 ::selection {
     background: var(--gold);
     color: var(--background);

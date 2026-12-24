@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/cari.php';
 require_once __DIR__ . '/media.php';
 require_once __DIR__ . '/video.php';
 
@@ -11,7 +12,6 @@ const JUDUL_MAKS = 100;
 const DESKRIPSI_MIN = 10;
 const DESKRIPSI_MAKS = 5000;
 const HARGA_MAKS = 1000000000;
-const CARI_MAKS = 80;
 
 class AkunTidakDitemukan extends RuntimeException
 {
@@ -19,11 +19,6 @@ class AkunTidakDitemukan extends RuntimeException
     {
         parent::__construct('Akun tidak ditemukan.');
     }
-}
-
-function escape_like(string $nilai): string
-{
-    return addcslashes($nilai, '\\%_');
 }
 
 function normalkan_status(string $status): string
@@ -85,23 +80,15 @@ function baris_akun(array $baris): array
 
 function daftar_akun_publik(PDO $pdo, array $filter): array
 {
-    $cari = mb_substr(trim((string) ($filter['q'] ?? '')), 0, CARI_MAKS, 'UTF-8');
-    $status = normalkan_status((string) ($filter['status'] ?? 'semua'));
+    $kata = kata_cari((string) ($filter['q'] ?? ''));
     $sort = normalkan_sort((string) ($filter['sort'] ?? 'terbaru'));
     $halaman_diminta = normalkan_halaman($filter['halaman'] ?? 1);
 
     $kondisi = [];
     $parameter = [];
 
-    if ($cari !== '') {
-        $kondisi[] = "judul ILIKE ? ESCAPE '\\'";
-        $parameter[] = '%' . escape_like($cari) . '%';
-    }
-
-    if ($status === 'tersedia') {
-        $kondisi[] = 'terjual = FALSE';
-    } elseif ($status === 'terjual') {
-        $kondisi[] = 'terjual = TRUE';
+    if ($kata !== []) {
+        [$kondisi[], $parameter] = kondisi_cari($kata, ['judul', 'kode', 'deskripsi']);
     }
 
     if (($filter['harga_min'] ?? null) !== null) {
@@ -128,7 +115,7 @@ function daftar_akun_publik(PDO $pdo, array $filter): array
         "SELECT id, kode, judul, deskripsi, harga, terjual, jalur_gambar, penyedia_video, tautan_video, dibuat_pada
          FROM akun
          WHERE {$where}
-         ORDER BY {$urut}
+         ORDER BY terjual, {$urut}
          LIMIT " . AKUN_PER_HALAMAN . ' OFFSET ' . (($halaman - 1) * AKUN_PER_HALAMAN),
     );
     $stmt->execute($parameter);
@@ -174,22 +161,7 @@ function daftar_akun_admin(PDO $pdo, array $filter): array
     $parameter_cari = [];
 
     if ($cari !== '') {
-        $pola = '%' . escape_like($cari) . '%';
-
-        if (ctype_digit($cari)) {
-            $kondisi_cari[] = "(judul ILIKE ? ESCAPE '\\' OR id = ? OR kode = ?)";
-            $parameter_cari = [$pola, (int) $cari, sprintf('SWP-%04d', (int) $cari)];
-        } else {
-            $sql_cari = "(judul ILIKE ? ESCAPE '\\' OR kode ILIKE ? ESCAPE '\\'";
-            $parameter_cari = [$pola, $pola];
-
-            if (preg_match('/^swp-?0*(\d+)$/i', $cari, $cocok) === 1) {
-                $sql_cari .= ' OR kode = ?';
-                $parameter_cari[] = sprintf('SWP-%04d', (int) $cocok[1]);
-            }
-
-            $kondisi_cari[] = $sql_cari . ')';
-        }
+        [$kondisi_cari[], $parameter_cari] = kondisi_cari(kata_cari($cari), ['judul', 'kode']);
     }
 
     $where_cari = $kondisi_cari === [] ? 'TRUE' : implode(' AND ', $kondisi_cari);

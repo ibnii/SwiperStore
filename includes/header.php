@@ -11,7 +11,10 @@ $deskripsi_halaman = $deskripsi_halaman ?? 'Swiper Store, katalog akun premium p
 $area_admin = $area_admin ?? false;
 $gaya = $gaya ?? [];
 $skrip = $skrip ?? [];
-$kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
+// Halaman yang boleh diindeks mengisi $jalur_kanonik sendiri, tanpa pelacak dan pilihan tampilan.
+$kanonik = isset($jalur_kanonik) ? URL_APLIKASI . $jalur_kanonik : null;
+$og_gambar = $og_gambar ?? [URL_APLIKASI . aset('img/bagikan.jpg'), 1200, 630, 'Logo Swiper Store'];
+[$og_url, $og_lebar, $og_tinggi, $og_alt] = $og_gambar;
 ?>
 <!DOCTYPE html>
 <html lang="id"<?= $area_admin ? atribut_tema() : '' ?>>
@@ -20,18 +23,27 @@ $kanonik = URL_APLIKASI . ($_SERVER['REQUEST_URI'] ?? '/');
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($judul_halaman) ?></title>
     <meta name="description" content="<?= e($deskripsi_halaman) ?>">
-    <link rel="canonical" href="<?= e($kanonik) ?>">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="<?= e(NAMA_APLIKASI) ?>">
-    <meta property="og:title" content="<?= e($judul_halaman) ?>">
-    <meta property="og:description" content="<?= e($deskripsi_halaman) ?>">
-    <meta property="og:url" content="<?= e($kanonik) ?>">
-    <?php if (!empty($og_gambar)): ?>
-        <meta property="og:image" content="<?= e($og_gambar) ?>">
-        <meta property="og:image:alt" content="<?= e($og_gambar_alt ?? $judul_halaman) ?>">
-    <?php endif; ?>
     <?php if ($area_admin): ?>
         <meta name="robots" content="noindex, nofollow">
+    <?php elseif ($kanonik === null): ?>
+        <meta name="robots" content="noindex, follow">
+    <?php else: ?>
+        <link rel="canonical" href="<?= e($kanonik) ?>">
+        <meta property="og:url" content="<?= e($kanonik) ?>">
+    <?php endif; ?>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="<?= e(NAMA_APLIKASI) ?>">
+    <meta property="og:title" content="<?= e($judul_bagikan ?? $judul_halaman) ?>">
+    <meta property="og:description" content="<?= e($deskripsi_halaman) ?>">
+    <meta property="og:image" content="<?= e($og_url) ?>">
+    <meta property="og:image:width" content="<?= $og_lebar ?>">
+    <meta property="og:image:height" content="<?= $og_tinggi ?>">
+    <meta property="og:image:alt" content="<?= e($og_alt) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+    <?php if (isset($data_terstruktur)): ?>
+        <?= json_ld($data_terstruktur) ?>
+
     <?php endif; ?>
     <link rel="icon" href="<?= e(aset('img/favicon.png')) ?>" type="image/png">
     <link rel="apple-touch-icon" href="<?= e(aset('img/favicon.png')) ?>">

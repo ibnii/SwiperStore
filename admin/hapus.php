@@ -41,7 +41,7 @@ require __DIR__ . '/_atas.php';
     <p>Akun ini akan dihapus permanen dari katalog. Thumbnail dipindahkan ke folder trash selama 7 hari.</p>
 
     <div class="konfirmasi__akun">
-        <img src="<?= e(url_media($akun['jalur_gambar'])) ?>" alt="Thumbnail <?= e($akun['kode']) ?>">
+        <img src="<?= e(url_media_kecil($akun['jalur_gambar'])) ?>" alt="Thumbnail <?= e($akun['kode']) ?>">
         <div>
             <strong><?= e($akun['judul']) ?></strong>
             <p><?= e(rupiah($akun['harga'])) ?></p>

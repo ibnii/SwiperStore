@@ -6,7 +6,7 @@ require_once __DIR__ . '/includes/akun.php';
 require_once __DIR__ . '/includes/whatsapp.php';
 
 $filter = [
-    'q' => input($_GET, 'q'),
+    'q' => mb_substr(trim(input($_GET, 'q')), 0, CARI_MAKS, 'UTF-8'),
     'harga_min' => normalkan_harga_filter(input($_GET, 'harga_min')),
     'harga_maks' => normalkan_harga_filter(input($_GET, 'harga_maks')),
     'sort' => normalkan_sort(input($_GET, 'sort', 'terbaru')),
@@ -38,11 +38,28 @@ if (isset($_GET['tampilan'])) {
 }
 
 $hasil = daftar_akun_publik($pdo, $filter);
+$kata = kata_cari($filter['q']);
 $jumlah_filter = (int) $ada_filter_harga + (int) ($filter['sort'] !== 'terbaru');
 $ada_filter = $filter['q'] !== '' || $jumlah_filter > 0;
 
-$judul_halaman = 'Katalog Akun — Swiper Store';
+$judul_halaman = 'Jual Akun PUBG — Swiper Store';
 $deskripsi_halaman = 'Jelajahi akun PUBG premium pilihan Swiper Store. Cari berdasarkan judul, filter harga, lalu urutkan sesuai kebutuhanmu.';
+
+// Hasil pencarian dan filter tidak diindeks, karena isinya hanya potongan katalog yang sama.
+if (!$ada_filter) {
+    $jalur_kanonik = $hasil['halaman'] > 1 ? '/?page=' . $hasil['halaman'] : '/';
+}
+
+if (!$ada_filter && $hasil['halaman'] === 1) {
+    $data_terstruktur = [
+        '@type' => 'OnlineStore',
+        'name' => NAMA_APLIKASI,
+        'url' => URL_APLIKASI . '/',
+        'logo' => URL_APLIKASI . aset('img/logo.webp'),
+        'description' => $deskripsi_halaman,
+    ];
+}
+
 $gaya = ['katalog', 'media'];
 $skrip = ['katalog'];
 $kelas_badan = 'halaman-katalog ' . ($mode_kartu ? 'halaman-kartu' : 'halaman-feed');
@@ -96,14 +113,19 @@ require __DIR__ . '/includes/header.php';
             <?php endif; ?>
         </div>
     <?php elseif ($mode_kartu): ?>
-        <p class="kartu-hitungan"><?= count($hasil['items']) ?> dari <?= $hasil['total'] ?> akun</p>
+        <p class="kartu-hitungan"><?php require __DIR__ . '/includes/hitungan_katalog.php'; ?></p>
         <ul class="kartu-kisi">
             <?php foreach ($hasil['items'] as $urutan => $akun): ?>
                 <li class="kartu<?= $akun['terjual'] ? ' kartu--terjual' : '' ?>">
                     <?php $malas = $urutan > 3; ?>
+                    <?php $gambar_kecil = true; ?>
                     <?php require __DIR__ . '/includes/media_akun.php'; ?>
                     <div class="kartu__isi">
-                        <h2 class="kartu__judul"><a href="/akun/<?= e(rawurlencode($akun['kode'])) ?>"><?= e($akun['judul']) ?></a></h2>
+                        <h2 class="kartu__judul"><a href="/akun/<?= e(rawurlencode($akun['kode'])) ?>"><?= sorot($akun['judul'], $kata) ?></a></h2>
+                        <?php $kata_deskripsi = kata_di_deskripsi($akun, $kata); ?>
+                        <?php if ($kata_deskripsi !== []): ?>
+                            <p class="kartu__cocok"><?= sorot(cuplikan($akun['deskripsi'], $kata_deskripsi), $kata) ?></p>
+                        <?php endif; ?>
                         <?php require __DIR__ . '/includes/beli_akun.php'; ?>
                     </div>
                 </li>
@@ -115,12 +137,12 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($hasil['items'] as $urutan => $akun): ?>
                 <article class="slide<?= $akun['terjual'] ? ' slide--terjual' : '' ?>" id="<?= e($akun['kode']) ?>">
                     <?php $malas = $urutan > 0; ?>
-                    <img class="slide__latar" src="<?= e(url_media($akun['jalur_gambar'])) ?>" alt="" loading="lazy">
+                    <img class="slide__latar" src="<?= e(url_media_kecil($akun['jalur_gambar'])) ?>" alt="" loading="lazy">
                     <?php require __DIR__ . '/includes/media_akun.php'; ?>
                     <div class="slide__info">
                         <div class="slide__teks">
-                            <h2 class="slide__judul"><a href="/akun/<?= e(rawurlencode($akun['kode'])) ?>"><?= e($akun['judul']) ?></a></h2>
-                            <p class="slide__deskripsi"><?= e($akun['deskripsi']) ?></p>
+                            <h2 class="slide__judul"><a href="/akun/<?= e(rawurlencode($akun['kode'])) ?>"><?= sorot($akun['judul'], $kata) ?></a></h2>
+                            <p class="slide__deskripsi"><?= sorot(cuplikan($akun['deskripsi'], kata_di_deskripsi($akun, $kata)), $kata) ?></p>
                             <a class="slide__detail" href="/akun/<?= e(rawurlencode($akun['kode'])) ?>">Lihat detail<span class="sr-only"> <?= e($akun['kode']) ?></span></a>
                         </div>
                         <div class="slide__aksi">
@@ -143,13 +165,13 @@ require __DIR__ . '/includes/header.php';
         </div>
 
         <nav class="rel" aria-label="Daftar akun">
-            <p class="rel__hitungan"><?= count($hasil['items']) ?> dari <?= $hasil['total'] ?> akun</p>
+            <p class="rel__hitungan"><?php require __DIR__ . '/includes/hitungan_katalog.php'; ?></p>
             <ul>
                 <?php foreach ($hasil['items'] as $urutan => $akun): ?>
                     <li>
                         <a href="#<?= e($akun['kode']) ?>" class="rel__akun<?= $akun['terjual'] ? ' rel__akun--terjual' : '' ?>"<?= $urutan === 0 ? ' aria-current="true"' : '' ?>>
-                            <img src="<?= e(url_media($akun['jalur_gambar'])) ?>" alt="" width="96" height="54" loading="lazy">
-                            <span class="rel__judul"><?= e($akun['judul']) ?></span>
+                            <img src="<?= e(url_media_kecil($akun['jalur_gambar'])) ?>" alt="" width="96" height="54" loading="lazy">
+                            <span class="rel__judul"><?= sorot($akun['judul'], $kata) ?></span>
                             <span class="rel__harga"><?= $akun['terjual'] ? 'Terjual' : e(rupiah($akun['harga'])) ?></span>
                         </a>
                     </li>

@@ -289,7 +289,7 @@ const ambil = (tujuan) => {
 
     const janji = (async () => {
         try {
-            const jawaban = await fetch(tujuan);
+            const jawaban = await fetch(tujuan, { headers: { "X-Latar": "1" } });
 
             if (!jawaban.ok || jawaban.redirected) {
                 throw new Error("Halaman tidak bisa diganti langsung.");

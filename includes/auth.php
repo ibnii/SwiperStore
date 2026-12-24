@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
 
+// Sesi hanya untuk area admin; pengunjung katalog tidak membutuhkannya.
+mulai_sesi();
+
 function wajib_admin(): array
 {
     global $pdo;
