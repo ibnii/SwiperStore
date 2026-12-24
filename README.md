@@ -11,7 +11,7 @@ SwiperStore/
 ├── index.php              katalog publik
 ├── akun/detail.php        detail akun + video + tombol WhatsApp
 ├── auth/                  login.php, logout.php
-├── admin/                 index.php, tambah.php, edit.php, hapus.php, status.php, kata_sandi.php, dan potongan _atas, _detail, _form, _bawah
+├── admin/                 index.php, tambah.php, edit.php, hapus.php, status.php, kata_sandi.php, pratinjau_video.php, dan potongan berawalan _
 ├── config/                koneksi.php, aplikasi.php
 ├── includes/              bootstrap, helper, sesi, auth, media, video, WhatsApp, query akun
 ├── database/              01_schema.sql, 02_migrasi_next.sql, 03_buat_admin.php

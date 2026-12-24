@@ -21,4 +21,5 @@ $judul_halaman = $judul_halaman ?? 'Masuk Admin — ' . NAMA_APLIKASI;
     <link rel="stylesheet" href="<?= e(aset('css/admin.css')) ?>">
 </head>
 <body class="area-auth">
+<?php tampil_flash(); ?>
 <main id="konten" class="auth-shell">

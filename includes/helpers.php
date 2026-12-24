@@ -11,6 +11,14 @@ function rupiah(int|float|string $angka): string
     return 'Rp' . number_format((float) $angka, 0, ',', '.');
 }
 
+/** 1500000 menjadi 1.500.000 untuk isian harga; teks selain angka dibiarkan supaya bisa diperbaiki. */
+function titik_ribuan(string $angka): string
+{
+    return preg_match('/^\d+$/D', $angka) === 1
+        ? (string) preg_replace('/\B(?=(?:\d{3})+$)/D', '.', $angka)
+        : $angka;
+}
+
 function aset(string $jalur): string
 {
     $bersih = ltrim($jalur, '/');
@@ -72,20 +80,36 @@ function flash(string $jenis, string $pesan): void
     $_SESSION['flash'][] = ['jenis' => $jenis, 'pesan' => $pesan];
 }
 
+/** Pop-up di pojok kanan atas; notif.js menutupnya otomatis. */
 function tampil_flash(): void
 {
     $daftar = $_SESSION['flash'] ?? [];
     unset($_SESSION['flash']);
 
-    foreach ($daftar as $item) {
-        $jenis = in_array($item['jenis'], ['sukses', 'gagal', 'info'], true)
-            ? $item['jenis']
-            : 'info';
-        $peran = $jenis === 'gagal' ? 'alert' : 'status';
-
-        echo '<p class="pesan pesan--' . e($jenis) . '" role="' . $peran . '">'
-            . e($item['pesan']) . '</p>';
+    if ($daftar === []) {
+        return;
     }
+
+    $ikon = [
+        'sukses' => '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.75 2.75L16 9.5"/>',
+        'gagal' => '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16v.01"/>',
+        'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+    ];
+
+    echo '<div class="notif-wadah">';
+
+    foreach ($daftar as $item) {
+        $jenis = isset($ikon[$item['jenis']]) ? $item['jenis'] : 'info';
+
+        echo '<div class="notif notif--' . $jenis . '" role="' . ($jenis === 'gagal' ? 'alert' : 'status') . '">'
+            . '<svg class="ikon notif__ikon" viewBox="0 0 24 24" aria-hidden="true">' . $ikon[$jenis] . '</svg>'
+            . '<p>' . e($item['pesan']) . '</p>'
+            . '<button type="button" class="notif__tutup" aria-label="Tutup notifikasi" hidden>'
+            . '<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>'
+            . '</button></div>';
+    }
+
+    echo '</div>';
 }
 
 function csrf_token(): string

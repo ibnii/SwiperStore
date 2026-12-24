@@ -8,4 +8,6 @@ if (!defined('APP_MULAI')) {
 ?>
     </section>
 </main>
-<?php require __DIR__ . '/../includes/footer.php'; ?>
+<?php
+require __DIR__ . '/_simpanan.php';
+require __DIR__ . '/../includes/footer.php';

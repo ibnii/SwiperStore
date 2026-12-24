@@ -1,4 +1,4 @@
-/* Katalog: satu akun satu layar, dengan daftar akun di samping pada desktop. */
+/* Katalog punya dua mode. Mode layar: satu akun satu layar, dengan daftar akun di samping pada desktop. */
 body.halaman-feed {
     height: 100vh;
     height: 100dvh;
@@ -6,12 +6,12 @@ body.halaman-feed {
     overflow: hidden;
 }
 
-.halaman-feed .situs-header {
+.halaman-katalog .situs-header {
     flex: none;
     border: 0;
 }
 
-.halaman-feed .situs-header__isi {
+.halaman-katalog .situs-header__isi {
     justify-content: flex-start;
     gap: 0.5rem 1.5rem;
     max-width: none;
@@ -19,6 +19,7 @@ body.halaman-feed {
 }
 
 .saring {
+    position: relative;
     display: flex;
     gap: 0.5rem;
     min-width: 0;
@@ -29,8 +30,216 @@ body.halaman-feed {
     width: 16rem;
 }
 
-.saring select {
-    width: auto;
+/* Panel filter terbuka di bawah tombolnya, menempel ke tepi kanan form. */
+.filter__tombol {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--elevated);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    cursor: pointer;
+    list-style: none;
+    transition: border-color 150ms ease;
+}
+
+.filter__tombol::-webkit-details-marker {
+    display: none;
+}
+
+.filter__tombol:hover,
+.filter[open] .filter__tombol {
+    border-color: var(--gold);
+}
+
+.filter__tombol svg {
+    width: 1.125rem;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+}
+
+.filter__jumlah {
+    min-width: 1.25rem;
+    padding-inline: 0.25rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: var(--background);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+    text-align: center;
+}
+
+.filter__panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    display: grid;
+    gap: 1.25rem;
+    width: min(24rem, 100%);
+    max-height: calc(100vh - 8rem);
+    max-height: calc(100dvh - 8rem);
+    padding: 1rem;
+    overflow-y: auto;
+    border-radius: 0.75rem;
+    background: var(--elevated);
+    box-shadow: 0 1.25rem 2.5rem -0.75rem rgba(0, 0, 0, 0.85);
+}
+
+.filter fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.filter legend {
+    padding: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.filter fieldset:disabled > :not(.filter__catatan) {
+    opacity: 0.4;
+}
+
+.filter fieldset:disabled :is(input, label, span) {
+    cursor: not-allowed;
+}
+
+.filter fieldset:disabled .filter__urutan label span {
+    border-color: #3d3d3d;
+}
+
+.filter__catatan {
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+
+.filter__urutan {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.filter__urutan label {
+    position: relative;
+}
+
+.filter__urutan input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.filter__urutan input:focus-visible + span {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+}
+
+.filter__rentang {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+}
+
+.filter__urutan span,
+.filter__rentang a {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    border: 1px solid #3d3d3d;
+    border-radius: var(--radius-lg);
+    font-size: 0.875rem;
+    transition: border-color 150ms ease;
+}
+
+.filter__urutan label:hover span,
+.filter__rentang a:hover {
+    border-color: var(--gold);
+}
+
+.filter__urutan input:checked + span,
+.filter__rentang a[aria-current] {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--background);
+    font-weight: 700;
+}
+
+.filter__harga {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.filter__harga label {
+    font-size: 0.8125rem;
+    color: var(--muted);
+}
+
+.filter__harga input {
+    margin-top: 0.25rem;
+    background: var(--background);
+    font-variant-numeric: tabular-nums;
+}
+
+.filter__aksi {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.filter__aksi .tombol {
+    flex: 1;
+}
+
+.mode {
+    display: flex;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--elevated);
+}
+
+.mode a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: calc(var(--radius-lg) - 1px);
+    color: var(--muted);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mode a:hover {
+    color: var(--champagne);
+}
+
+.mode a[aria-current] {
+    background: var(--gold);
+    color: var(--background);
+}
+
+.mode svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    stroke-linecap: round;
 }
 
 .feed-ruang {
@@ -155,6 +364,23 @@ body.halaman-feed {
     overflow-y: auto;
 }
 
+.rel > .kredit {
+    margin-top: auto;
+    padding: 0.75rem;
+}
+
+/* Latar buram dan layar penutup hanya dipakai di ponsel. */
+.feed__akhir {
+    display: contents;
+}
+
+/* Di layar lebar kredit sudah ada di panel daftar akun. */
+.slide__latar,
+.feed__tamat,
+.feed__akhir > .kredit {
+    display: none;
+}
+
 .rel__akun {
     display: grid;
     grid-template-columns: 6rem minmax(0, 1fr);
@@ -238,18 +464,168 @@ body.halaman-feed {
     color: var(--muted);
 }
 
+/* Mode kartu: semua akun berjajar dan halaman digulir biasa. */
+.kartu-ruang {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.75rem 1.5rem 2.5rem;
+}
+
+.kartu-ruang > .feed-kosong {
+    margin: auto;
+}
+
+.kartu-hitungan {
+    padding-bottom: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+
+.kartu-kisi {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+    gap: 1.25rem;
+}
+
+.kartu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--surface);
+    transition: background-color 200ms ease;
+}
+
+.kartu:hover {
+    background: var(--elevated);
+}
+
+.kartu > .media {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+}
+
+.kartu > .media > img {
+    height: 100%;
+    max-height: none;
+}
+
+.kartu--terjual .media > img {
+    filter: grayscale(1) brightness(0.6);
+}
+
+.kartu__isi {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1rem;
+}
+
+.kartu__judul {
+    margin-bottom: auto;
+    padding-bottom: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+
+/* Seluruh kartu membuka detail; tombol video dan beli tetap di atasnya. */
+.kartu__judul a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: "";
+}
+
+.kartu__judul a:focus-visible {
+    outline: none;
+}
+
+.kartu:has(.kartu__judul a:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.kartu:hover .kartu__judul {
+    color: var(--champagne);
+}
+
+.kartu .media__putar,
+.kartu .media > iframe,
+.kartu .tombol {
+    z-index: 1;
+}
+
+.kartu .tombol {
+    position: relative;
+}
+
+.kartu .media__putar {
+    right: 0.625rem;
+    bottom: 0.625rem;
+    left: auto;
+    justify-content: center;
+    width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+}
+
+.kartu .media__putar span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.kartu .beli__meta {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+}
+
+.kartu .beli__harga {
+    font-size: 1.5rem;
+}
+
+.kartu .beli__harga + .tombol {
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+}
+
 @media (max-width: 860px) {
-    .halaman-feed .situs-header__isi {
+    .halaman-katalog .situs-header__isi {
         flex-wrap: wrap;
-        padding: 0.25rem 1rem 0.625rem;
+        row-gap: 0.75rem;
+        padding: 0.875rem 1rem;
     }
 
-    .halaman-feed .situs-header__slogan {
+    .halaman-katalog .situs-header__slogan {
         margin-left: auto;
     }
 
     .saring {
+        order: 1;
         width: 100%;
+    }
+
+    .filter__panel {
+        width: 100%;
+        max-height: calc(100vh - 9.5rem);
+        max-height: calc(100dvh - 9.5rem);
+    }
+
+    /* Ukuran 16px mencegah iPhone memperbesar halaman saat kolom diisi. */
+    .filter__harga input {
+        font-size: 1rem;
+    }
+
+    .kartu-ruang {
+        padding: 0.5rem 1rem 2rem;
     }
 
     .saring input[type="search"] {
@@ -257,11 +633,6 @@ body.halaman-feed {
         width: 0;
         min-width: 0;
         font-size: 1rem;
-    }
-
-    .saring select {
-        padding-right: 1.75rem;
-        padding-left: 0.75rem;
     }
 
     .feed-ruang {
@@ -272,13 +643,30 @@ body.halaman-feed {
         display: none;
     }
 
+    .feed {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .feed__akhir > .kredit {
+        display: block;
+        margin-top: auto;
+        padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+        text-align: center;
+        scroll-snap-align: end;
+    }
+
+    /* Dasar untuk layar pendek; ponsel tegak memakai satu akun satu layar di bawah. */
     .slide {
+        flex: none;
         height: auto;
-        min-height: 100%;
     }
 
     .slide > .media {
         flex: none;
+        min-height: calc((100vw - 2rem) * 0.5625);
+        margin-inline: 1rem;
+        border-radius: 0.75rem;
     }
 
     /* Sisakan ruang untuk harga dan tombol beli di layar yang sama. */
@@ -288,11 +676,9 @@ body.halaman-feed {
     }
 
     .slide__info {
-        flex: 1;
         grid-template-columns: minmax(0, 1fr);
-        align-content: space-between;
-        gap: 0.75rem;
-        padding: 1.125rem 1rem calc(1rem + env(safe-area-inset-bottom));
+        gap: 0.5rem;
+        padding: 1.125rem 1rem 2.5rem;
     }
 
     .slide__judul {
@@ -302,6 +688,42 @@ body.halaman-feed {
     .slide__deskripsi {
         -webkit-line-clamp: 4;
         line-clamp: 4;
+    }
+}
+
+@media (max-width: 560px) {
+    .halaman-katalog .situs-header__slogan {
+        display: none;
+    }
+
+    .mode {
+        margin-left: auto;
+    }
+
+    .kartu-kisi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .kartu__isi {
+        padding: 0.75rem 0.625rem 0.625rem;
+    }
+
+    .kartu__judul {
+        font-size: 1.375rem;
+    }
+
+    .kartu .beli__meta {
+        font-size: 0.75rem;
+    }
+
+    .kartu .beli__harga {
+        font-size: 1.0625rem;
+    }
+
+    .kartu .beli__harga + .tombol {
+        padding-inline: 0.25rem;
+        font-size: 0.8125rem;
     }
 }
 
@@ -316,8 +738,130 @@ body.halaman-feed {
     }
 }
 
+/* Ponsel tegak: satu akun mengisi satu layar dan setiap geseran berhenti tepat di satu akun. */
+@media (max-width: 860px) and (min-height: 541px) {
+    .feed {
+        display: block;
+    }
+
+    .slide {
+        position: relative;
+        isolation: isolate;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    /* Foto yang sama, diburamkan, mengisi ruang di sekitar foto utuh. */
+    .slide__latar {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(24px) brightness(0.4);
+        transform: scale(1.15);
+    }
+
+    .slide--terjual .slide__latar {
+        filter: blur(24px) grayscale(1) brightness(0.3);
+    }
+
+    .slide > .media {
+        flex: 1;
+        min-height: 0;
+        margin-inline: 0;
+        border-radius: 0;
+        background: none;
+    }
+
+    .slide > .media > img {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        max-height: none;
+    }
+
+    .slide__info {
+        padding: 2rem 1rem calc(1rem + env(safe-area-inset-bottom));
+        background: linear-gradient(to bottom, transparent, rgba(11, 11, 11, 0.85) 2.5rem);
+    }
+
+    .slide__judul {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .slide__deskripsi {
+        margin-top: 0.5rem;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .feed__akhir {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+    }
+
+    .feed__akhir > .feed__halaman,
+    .feed__akhir > .kredit {
+        scroll-snap-align: none;
+    }
+
+    .feed__akhir > :first-child {
+        margin-top: auto;
+    }
+
+    .feed__tamat {
+        display: grid;
+        justify-items: center;
+        gap: 1rem;
+        padding-inline: 1.5rem;
+    }
+
+    .feed__tamat p {
+        font-family: var(--font-display);
+        font-size: 2.375rem;
+        line-height: 1;
+    }
+}
+
+/* Ponsel tegak yang pendek: teks dipadatkan supaya fotonya tetap besar. */
+@media (max-width: 860px) and (min-height: 541px) and (max-height: 620px) {
+    .slide__info {
+        gap: 0;
+        padding-top: 1.5rem;
+    }
+
+    .slide__judul {
+        font-size: 1.75rem;
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+    }
+
+    .slide__deskripsi {
+        display: none;
+    }
+
+    .slide .beli__harga {
+        font-size: 1.375rem;
+    }
+}
+
 /* Layar pendek (ponsel mendatar): kembali ke gulir biasa agar isi tidak terpotong. */
 @media (max-height: 540px) {
+    .halaman-katalog .situs-header__isi {
+        row-gap: 0.5rem;
+        padding-block: 0.5rem;
+    }
+
     .feed {
         scroll-snap-type: none;
     }

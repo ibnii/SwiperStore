@@ -41,3 +41,17 @@
         justify-content: space-between;
     }
 }
+
+.kredit {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.kredit a {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
+.kredit a:hover {
+    color: var(--foreground);
+}

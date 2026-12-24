@@ -7,5 +7,6 @@ if (!defined('APP_MULAI')) {
 }
 ?>
 </main>
+<script src="<?= e(aset('js/notif.js')) ?>" defer></script>
 </body>
 </html>

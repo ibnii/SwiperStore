@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 const VIDEO_MAKS_PANJANG = 2048;
+const TIKTOK_MAKS_ALIH = 3;
+const TIKTOK_BATAS_DETIK = 5;
 
 function video_youtube(string $id): array
 {
@@ -10,6 +12,66 @@ function video_youtube(string $id): array
         'tautan' => 'https://www.youtube.com/watch?v=' . $id,
         'sematan' => 'https://www.youtube-nocookie.com/embed/' . $id . '?rel=0&playsinline=1',
     ];
+}
+
+/** Link dari tombol Bagikan TikTok: vt.tiktok.com/..., vm.tiktok.com/..., atau tiktok.com/t/... */
+function tautan_pendek_tiktok(string $tautan): bool
+{
+    return preg_match('#^https://(?:(?:vt|vm)\.tiktok\.com|(?:www\.)?tiktok\.com/t)/[A-Za-z0-9_-]+/?(?:\?[^\s\#]*)?$#Di', $tautan) === 1;
+}
+
+/** Alamat tujuan pengalihan tanpa mengikutinya, atau null kalau tidak ada. */
+function tujuan_alih(string $tautan): ?string
+{
+    $konteks = stream_context_create(['http' => [
+        'follow_location' => 0,
+        'ignore_errors' => true,
+        'timeout' => TIKTOK_BATAS_DETIK,
+        'user_agent' => 'Mozilla/5.0',
+    ]]);
+    $aliran = @fopen($tautan, 'r', false, $konteks);
+
+    if ($aliran === false) {
+        return null;
+    }
+
+    $kepala = stream_get_meta_data($aliran)['wrapper_data'] ?? [];
+    fclose($aliran);
+
+    foreach ($kepala as $baris) {
+        if (is_string($baris) && preg_match('/^Location:\s*(\S+)/i', $baris, $cocok) === 1) {
+            return $cocok[1];
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Mengubah link pendek TikTok menjadi URL video lengkap. Tautan lain, dan link pendek
+ * yang tidak mengarah ke video, dikembalikan apa adanya. Server hanya pernah membuka
+ * alamat yang lolos tautan_pendek_tiktok(), jadi tidak bisa diarahkan ke situs lain.
+ */
+function urai_tautan_video(string $mentah): string
+{
+    $mentah = trim($mentah);
+    $tautan = $mentah;
+
+    for ($i = 0; $i < TIKTOK_MAKS_ALIH && tautan_pendek_tiktok($tautan); $i++) {
+        $tautan = tujuan_alih($tautan) ?? '';
+    }
+
+    // TikTok kadang mengosongkan nama pengguna; video tetap dikenali dari nomornya.
+    $tautan = preg_replace('#^(https://(?:www\.|m\.)?tiktok\.com/@)(/video/)#Di', '$1_$2', $tautan) ?? '';
+
+    return normalisasi_video($tautan) !== null ? $tautan : $mentah;
+}
+
+function galat_tautan_video(string $tautan): string
+{
+    return tautan_pendek_tiktok(trim($tautan))
+        ? 'Link TikTok ini tidak mengarah ke video, atau TikTok sedang tidak bisa dihubungi. Coba lagi, atau pakai URL lengkap videonya.'
+        : 'Gunakan URL YouTube, TikTok, atau Google Drive yang valid.';
 }
 
 function normalisasi_video(string $mentah): ?array

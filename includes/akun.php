@@ -31,9 +31,37 @@ function normalkan_status(string $status): string
     return in_array($status, ['tersedia', 'terjual'], true) ? $status : 'semua';
 }
 
+/** Harga dari kolom filter, boleh ditulis "Rp1.500.000". Kosong atau nol berarti tanpa batas. */
+function normalkan_harga_filter(string $harga): ?int
+{
+    $digit = ltrim(preg_replace('/\D+/', '', $harga) ?? '', '0');
+
+    if ($digit === '') {
+        return null;
+    }
+
+    return strlen($digit) > 10 ? HARGA_MAKS : min((int) $digit, HARGA_MAKS);
+}
+
 function normalkan_sort(string $sort): string
 {
     return in_array($sort, ['termurah', 'termahal'], true) ? $sort : 'terbaru';
+}
+
+/** Admin punya satu urutan tambahan yang tidak ada di katalog publik. */
+function normalkan_sort_admin(string $sort): string
+{
+    return $sort === 'terlama' ? $sort : normalkan_sort($sort);
+}
+
+function urutan_sql(string $sort): string
+{
+    return match ($sort) {
+        'termurah' => 'harga ASC, id ASC',
+        'termahal' => 'harga DESC, id DESC',
+        'terlama' => 'dibuat_pada ASC, id ASC',
+        default => 'dibuat_pada DESC, id DESC',
+    };
 }
 
 function normalkan_halaman(int|string $halaman): int
@@ -76,6 +104,16 @@ function daftar_akun_publik(PDO $pdo, array $filter): array
         $kondisi[] = 'terjual = TRUE';
     }
 
+    if (($filter['harga_min'] ?? null) !== null) {
+        $kondisi[] = 'harga >= ?';
+        $parameter[] = $filter['harga_min'];
+    }
+
+    if (($filter['harga_maks'] ?? null) !== null) {
+        $kondisi[] = 'harga <= ?';
+        $parameter[] = $filter['harga_maks'];
+    }
+
     $where = $kondisi === [] ? 'TRUE' : implode(' AND ', $kondisi);
 
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM akun WHERE {$where}");
@@ -84,11 +122,7 @@ function daftar_akun_publik(PDO $pdo, array $filter): array
     $total_halaman = max(1, (int) ceil($total / AKUN_PER_HALAMAN));
     $halaman = min($halaman_diminta, $total_halaman);
 
-    $urut = match ($sort) {
-        'termurah' => 'harga ASC, id ASC',
-        'termahal' => 'harga DESC, id DESC',
-        default => 'dibuat_pada DESC, id DESC',
-    };
+    $urut = urutan_sql($sort);
 
     $stmt = $pdo->prepare(
         "SELECT id, kode, judul, deskripsi, harga, terjual, jalur_gambar, penyedia_video, tautan_video, dibuat_pada
@@ -126,6 +160,8 @@ function daftar_akun_admin(PDO $pdo, array $filter): array
     $status = normalkan_status((string) ($filter['status'] ?? 'semua'));
     $cari = mb_substr(trim((string) ($filter['q'] ?? '')), 0, CARI_MAKS, 'UTF-8');
     $halaman_diminta = normalkan_halaman($filter['halaman'] ?? 1);
+
+    $urut = urutan_sql(normalkan_sort_admin((string) ($filter['sort'] ?? 'terbaru')));
 
     $hitung_katalog = $pdo->query(
         'SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE terjual) AS terjual FROM akun',
@@ -193,7 +229,7 @@ function daftar_akun_admin(PDO $pdo, array $filter): array
     $stmt = $pdo->prepare(
         "SELECT * FROM akun
          WHERE {$where}
-         ORDER BY dibuat_pada DESC, id DESC
+         ORDER BY {$urut}
          LIMIT " . AKUN_ADMIN_PER_HALAMAN . ' OFFSET ' . (($halaman - 1) * AKUN_ADMIN_PER_HALAMAN),
     );
     $stmt->execute($parameter);
@@ -227,6 +263,12 @@ function validasi_akun(array $masukan): array
     $judul = trim((string) ($masukan['judul'] ?? ''));
     $deskripsi = trim((string) ($masukan['deskripsi'] ?? ''));
     $harga_mentah = trim((string) ($masukan['harga'] ?? ''));
+
+    // Titik hanya diterima sebagai pemisah ribuan, jadi 1.50 tidak terbaca sebagai 150.
+    if (preg_match('/^\d{1,3}(?:\.\d{3})+$/D', $harga_mentah) === 1) {
+        $harga_mentah = str_replace('.', '', $harga_mentah);
+    }
+
     $tautan = trim((string) ($masukan['tautan_video'] ?? ''));
     $terjual = isset($masukan['terjual']);
     $errors = [];
@@ -246,7 +288,7 @@ function validasi_akun(array $masukan): array
     $harga = 0;
 
     if ($harga_mentah === '' || preg_match('/^\d+$/D', $harga_mentah) !== 1) {
-        $errors['harga'] = 'Harga wajib berupa angka bulat tanpa titik atau koma.';
+        $errors['harga'] = 'Harga wajib berupa angka bulat, contoh 1.500.000.';
     } else {
         $harga = (int) $harga_mentah;
 
@@ -260,10 +302,10 @@ function validasi_akun(array $masukan): array
     if ($tautan === '' || strlen($tautan) > VIDEO_MAKS_PANJANG) {
         $errors['tautan_video'] = 'URL video wajib diisi, maksimal 2.048 karakter.';
     } else {
-        $video = normalisasi_video($tautan);
+        $video = normalisasi_video(urai_tautan_video($tautan));
 
         if ($video === null) {
-            $errors['tautan_video'] = 'Gunakan URL lengkap YouTube, TikTok, atau Google Drive yang valid.';
+            $errors['tautan_video'] = galat_tautan_video($tautan);
         }
     }
 

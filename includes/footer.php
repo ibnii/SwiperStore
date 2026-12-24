@@ -14,6 +14,7 @@ if (!defined('APP_MULAI')) {
                 <span>Swiper Store</span>
             </p>
             <p>Akun premium pilihan, transaksi langsung via WhatsApp.</p>
+            <?php require __DIR__ . '/kredit.php'; ?>
         </div>
     </footer>
 <?php endif; ?>

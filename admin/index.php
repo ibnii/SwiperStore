@@ -6,20 +6,12 @@ require_once __DIR__ . '/../includes/admin_daftar.php';
 
 $admin = wajib_admin();
 $filter = filter_admin();
-$hasil = daftar_akun_admin($pdo, $filter);
-$panel_daftar = true;
+$judul_halaman = JUDUL_DAFTAR_ADMIN;
+$area_admin = true;
+$gaya = ['admin'];
+$skrip = ['admin', 'notif'];
 
-// Di layar lebar, akun teratas langsung terbuka di panel kanan.
-$akun = $hasil['items'][0] ?? null;
-$id_terpilih = $akun['id'] ?? null;
-$judul_halaman = 'Katalog Akun — Swiper Store';
-
-require __DIR__ . '/_atas.php';
-
-if ($akun !== null) {
-    $nilai = $akun;
-    $errors = [];
-    require __DIR__ . '/_detail.php';
-}
-
-require __DIR__ . '/_bawah.php';
+require __DIR__ . '/../includes/header.php';
+tampil_halaman_daftar($pdo, $filter);
+require __DIR__ . '/_simpanan.php';
+require __DIR__ . '/../includes/footer.php';

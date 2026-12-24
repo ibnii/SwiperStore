@@ -30,41 +30,44 @@ $ringkasan_error = array_filter($ringkasan_error, static fn (array $item): bool 
     <?php endif; ?>
 
     <div class="form-media">
-        <div class="gambar-pratinjau-bingkai<?= !empty($jalur_gambar) ? ' gambar-pratinjau-bingkai--terisi' : '' ?>">
-            <?php if (!empty($jalur_gambar)): ?>
-                <img
-                    src="<?= e(url_media($jalur_gambar)) ?>"
-                    alt="Pratinjau thumbnail akun"
-                    class="gambar-pratinjau"
-                >
-            <?php endif; ?>
-            <div class="gambar-pratinjau-kosong" <?= !empty($jalur_gambar) ? 'hidden' : '' ?>>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/>
-                    <circle cx="8.5" cy="9.5" r="1.5"/>
-                    <path d="m4 17 4.5-4.5 3 3L15 12l5 5"/>
-                </svg>
-                <span class="gambar-pratinjau-kosong__judul">Belum ada thumbnail</span>
-                <span class="gambar-pratinjau-kosong__teks">Pilih foto untuk melihat pratinjau.</span>
-            </div>
-        </div>
         <div class="bidang">
             <label for="gambar">Thumbnail</label>
-            <input
-                id="gambar"
-                name="gambar"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                <?= !empty($gambar_wajib) ? 'required' : '' ?>
-                <?= isset($errors['gambar']) ? 'aria-invalid="true" aria-describedby="gambar-error"' : 'aria-describedby="gambar-petunjuk"' ?>
-            >
+            <div class="gambar-pratinjau-bingkai<?= !empty($jalur_gambar) ? ' gambar-pratinjau-bingkai--terisi' : '' ?>">
+                <?php if (!empty($jalur_gambar)): ?>
+                    <img
+                        src="<?= e(url_media($jalur_gambar)) ?>"
+                        alt="Pratinjau thumbnail akun"
+                        class="gambar-pratinjau"
+                    >
+                <?php endif; ?>
+                <div class="gambar-pratinjau-kosong" <?= !empty($jalur_gambar) ? 'hidden' : '' ?>>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                        <circle cx="8.5" cy="9.5" r="1.5"/>
+                        <path d="m4 17 4.5-4.5 3 3L15 12l5 5"/>
+                    </svg>
+                    <span class="gambar-pratinjau-kosong__judul">Pilih foto</span>
+                </div>
+                <span class="gambar-pratinjau-ganti" aria-hidden="true">Ganti foto</span>
+                <?php // Isian file transparan menutupi seluruh bingkai, jadi ketuk, seret, dan keyboard tetap bawaan browser. ?>
+                <input
+                    id="gambar"
+                    name="gambar"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    data-maks="<?= MEDIA_MAKS_BYTE ?>"
+                    <?= !empty($gambar_wajib) ? 'required' : '' ?>
+                    <?= isset($errors['gambar']) ? 'aria-invalid="true" aria-describedby="gambar-error gambar-petunjuk"' : 'aria-describedby="gambar-petunjuk"' ?>
+                >
+            </div>
+            <p class="galat-bidang" data-galat-gambar role="alert" hidden></p>
+            <?php if (isset($errors['gambar'])): ?>
+                <p class="galat-bidang" id="gambar-error"><?= e($errors['gambar']) ?></p>
+            <?php endif; ?>
             <p class="petunjuk" id="gambar-petunjuk">
                 JPG, PNG, atau WebP. Maksimal 8 MB, otomatis dikonversi ke WebP.
                 <?= !empty($jalur_gambar) ? 'Biarkan kosong jika tidak ingin mengganti.' : '' ?>
             </p>
-            <?php if (isset($errors['gambar'])): ?>
-                <p class="galat-bidang" id="gambar-error"><?= e($errors['gambar']) ?></p>
-            <?php endif; ?>
         </div>
     </div>
 
@@ -79,7 +82,7 @@ $ringkasan_error = array_filter($ringkasan_error, static fn (array $item): bool 
                 minlength="3"
                 maxlength="100"
                 value="<?= e($nilai['judul']) ?>"
-                placeholder="Contoh: Akun M416 Glacier Rank Conqueror"
+                placeholder="Contoh: M416 Glacier Conqueror"
                 <?= isset($errors['judul']) ? 'aria-invalid="true" aria-describedby="judul-error"' : '' ?>
             >
             <?php if (isset($errors['judul'])): ?>
@@ -88,21 +91,22 @@ $ringkasan_error = array_filter($ringkasan_error, static fn (array $item): bool 
         </div>
 
         <div class="bidang">
-            <label for="harga">Harga (Rp)</label>
-            <input
-                id="harga"
-                name="harga"
-                type="number"
-                required
-                min="1"
-                max="1000000000"
-                step="1"
-                inputmode="numeric"
-                value="<?= e((string) $nilai['harga']) ?>"
-                placeholder="1500000"
-                <?= isset($errors['harga']) ? 'aria-invalid="true" aria-describedby="harga-error"' : 'aria-describedby="harga-petunjuk"' ?>
-            >
-            <p class="petunjuk" id="harga-petunjuk" data-harga>Tulis angka tanpa titik atau koma. Contoh: 1500000</p>
+            <label for="harga">Harga</label>
+            <div class="bidang-rupiah">
+                <span aria-hidden="true">Rp</span>
+                <input
+                    id="harga"
+                    name="harga"
+                    type="text"
+                    required
+                    inputmode="numeric"
+                    autocomplete="off"
+                    value="<?= e(titik_ribuan((string) $nilai['harga'])) ?>"
+                    placeholder="1.500.000"
+                    <?= isset($errors['harga']) ? 'aria-invalid="true" aria-describedby="harga-error"' : 'aria-describedby="harga-petunjuk"' ?>
+                >
+            </div>
+            <p class="petunjuk" id="harga-petunjuk">Dalam rupiah. Titik ribuan ditambahkan otomatis.</p>
             <?php if (isset($errors['harga'])): ?>
                 <p class="galat-bidang" id="harga-error"><?= e($errors['harga']) ?></p>
             <?php endif; ?>
@@ -110,17 +114,22 @@ $ringkasan_error = array_filter($ringkasan_error, static fn (array $item): bool 
 
         <div class="bidang">
             <label for="tautan_video">URL video</label>
-            <input
-                id="tautan_video"
-                name="tautan_video"
-                type="url"
-                required
-                maxlength="2048"
-                value="<?= e($nilai['tautan_video']) ?>"
-                placeholder="https://www.youtube.com/watch?v=..."
-                <?= isset($errors['tautan_video']) ? 'aria-invalid="true" aria-describedby="tautan_video-error"' : 'aria-describedby="tautan_video-petunjuk"' ?>
-            >
-            <p class="petunjuk" id="tautan_video-petunjuk">YouTube, TikTok, atau Google Drive. Tempel URL lengkap.</p>
+            <div class="bidang-tombol">
+                <input
+                    id="tautan_video"
+                    name="tautan_video"
+                    type="url"
+                    required
+                    maxlength="2048"
+                    value="<?= e($nilai['tautan_video']) ?>"
+                    placeholder="https://youtu.be/..."
+                    <?= isset($errors['tautan_video']) ? 'aria-invalid="true" aria-describedby="tautan_video-error"' : 'aria-describedby="tautan_video-petunjuk"' ?>
+                >
+                <button type="button" class="tombol" data-lihat-video aria-expanded="false" aria-controls="pratinjau-video" hidden>Lihat video</button>
+            </div>
+            <p class="galat-bidang" data-galat-video role="alert" hidden></p>
+            <div class="pratinjau-video" id="pratinjau-video" hidden></div>
+            <p class="petunjuk" id="tautan_video-petunjuk">YouTube, TikTok, atau Google Drive. Link dari tombol Bagikan juga bisa.</p>
             <?php if (isset($errors['tautan_video'])): ?>
                 <p class="galat-bidang" id="tautan_video-error"><?= e($errors['tautan_video']) ?></p>
             <?php endif; ?>

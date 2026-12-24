@@ -67,6 +67,7 @@ Dikerjakan saat toko mulai berkembang. Pemilik yang menentukan waktunya.
 | Laptop lewat OrbStack dulu, VPS belakangan | Dipilih pemilik |
 | Tidak memakai Vercel | Paket gratis dilarang untuk toko, Pro $20/bulan, dan penyimpanan file tidak permanen |
 | Video demo di website asli memakai URL saja | Mengikuti project awal. Unggah file video hanya pernah ada di prototipe; tanyakan dulu kalau mau ditambahkan |
+| Di ponsel tegak, satu akun satu layar dengan geseran menempel seperti TikTok; video diputar saat ditekan | Dipilih pemilik 24 Desember 2026 |
 | Tetap hitam-emas, Bebas Neue, dan Plus Jakarta Sans | Identitas merek di `PRODUCT.md` |
 
 ## Aturan kerja
