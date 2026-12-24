@@ -20,7 +20,7 @@ if (!defined('APP_MULAI')) {
         href="<?= e(url_wa(NOMOR_WHATSAPP, $akun['kode'])) ?>"
         target="_blank"
         rel="noopener noreferrer"
-        class="tombol tombol--emas tombol--lebar"
+        class="tombol tombol--utama tombol--lebar"
         data-testid="whatsapp-cta"
     >Beli via WhatsApp</a>
 <?php endif; ?>

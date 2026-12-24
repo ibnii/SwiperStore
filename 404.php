@@ -17,6 +17,6 @@ require __DIR__ . '/includes/header.php';
     <p class="halaman-kosong__teks">
         Akun atau halaman yang kamu cari sudah dipindahkan atau tidak pernah ada.
     </p>
-    <a href="/" class="tombol tombol--emas">Kembali ke katalog</a>
+    <a href="/" class="tombol tombol--utama">Kembali ke katalog</a>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

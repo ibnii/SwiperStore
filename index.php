@@ -106,7 +106,7 @@ require __DIR__ . '/includes/header.php';
             <?php if ($ada_filter): ?>
                 <h2>Tidak ada akun yang cocok</h2>
                 <p>Ubah filter atau kata kuncinya, atau tampilkan lagi semua akun.</p>
-                <a href="/" class="tombol tombol--emas">Lihat semua akun</a>
+                <a href="/" class="tombol tombol--utama">Lihat semua akun</a>
             <?php else: ?>
                 <h2>Belum ada akun yang dijual</h2>
                 <p>Akun baru akan muncul di sini begitu tersedia.</p>

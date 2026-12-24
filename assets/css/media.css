@@ -2,7 +2,7 @@
 .media {
     position: relative;
     overflow: hidden;
-    background: #000;
+    background: var(--dasar-foto);
 }
 
 .media > img {
@@ -17,7 +17,7 @@
     width: 100%;
     height: 100%;
     border: 0;
-    background: #000;
+    background: var(--dasar-foto);
 }
 
 .media__putar {
@@ -31,14 +31,14 @@
     padding: 0 1.25rem 0 0.875rem;
     border-radius: 999px;
     background: var(--background);
-    color: var(--champagne);
+    color: var(--perunggu-muda);
     font-size: 0.9375rem;
     font-weight: 700;
     transition: background-color 200ms ease, color 200ms ease;
 }
 
 .media__putar:hover {
-    background: var(--champagne);
+    background: var(--perunggu-muda);
     color: var(--background);
 }
 
@@ -61,7 +61,7 @@
 
 .beli__status {
     font-weight: 700;
-    color: var(--champagne);
+    color: var(--perak);
 }
 
 .beli__status--terjual {

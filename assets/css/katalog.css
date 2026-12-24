@@ -54,7 +54,7 @@ body.halaman-feed {
 
 .filter__tombol:hover,
 .filter[open] .filter__tombol {
-    border-color: var(--gold);
+    border-color: var(--perunggu);
 }
 
 .filter__tombol svg {
@@ -69,7 +69,7 @@ body.halaman-feed {
     min-width: 1.25rem;
     padding-inline: 0.25rem;
     border-radius: 999px;
-    background: var(--gold);
+    background: var(--perunggu);
     color: var(--background);
     font-size: 0.75rem;
     font-weight: 700;
@@ -90,7 +90,7 @@ body.halaman-feed {
     overflow-y: auto;
     border-radius: 0.75rem;
     background: var(--elevated);
-    box-shadow: 0 1.25rem 2.5rem -0.75rem rgba(0, 0, 0, 0.85);
+    box-shadow: 0 1.25rem 2.5rem -0.75rem rgba(4, 10, 24, 0.85);
 }
 
 .filter fieldset {
@@ -115,7 +115,7 @@ body.halaman-feed {
 }
 
 .filter fieldset:disabled .filter__urutan label span {
-    border-color: #3d3d3d;
+    border-color: var(--garis-kuat);
 }
 
 .filter__catatan {
@@ -160,7 +160,7 @@ body.halaman-feed {
     display: grid;
     place-items: center;
     min-height: 2.75rem;
-    border: 1px solid #3d3d3d;
+    border: 1px solid var(--garis-kuat);
     border-radius: var(--radius-lg);
     font-size: 0.875rem;
     transition: border-color 150ms ease;
@@ -168,13 +168,13 @@ body.halaman-feed {
 
 .filter__urutan label:hover span,
 .filter__rentang a:hover {
-    border-color: var(--gold);
+    border-color: var(--perunggu);
 }
 
 .filter__urutan input:checked + span,
 .filter__rentang a[aria-current] {
-    border-color: var(--gold);
-    background: var(--gold);
+    border-color: var(--perak);
+    background: var(--perak);
     color: var(--background);
     font-weight: 700;
 }
@@ -225,11 +225,11 @@ body.halaman-feed {
 }
 
 .mode a:hover {
-    color: var(--champagne);
+    color: var(--foreground);
 }
 
 .mode a[aria-current] {
-    background: var(--gold);
+    background: var(--perak);
     color: var(--background);
 }
 
@@ -305,11 +305,11 @@ body.halaman-feed {
 :is(.slide__judul, .kartu__judul) .sorot {
     padding: 0 0.07em;
     border-radius: 0;
-    background: linear-gradient(rgba(212, 175, 55, 0.3) 0 0) 0 0.13em / 100% 0.84em no-repeat;
+    background: linear-gradient(rgba(207, 145, 100, 0.36) 0 0) 0 0.13em / 100% 0.84em no-repeat;
 }
 
 .slide__judul a:hover {
-    color: var(--champagne);
+    color: var(--perunggu-muda);
 }
 
 .slide__deskripsi {
@@ -319,7 +319,7 @@ body.halaman-feed {
     overflow: hidden;
     font-size: 0.9375rem;
     line-height: 1.55;
-    color: #cfc9bd;
+    color: var(--teks-lembut);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -331,7 +331,7 @@ body.halaman-feed {
     min-height: 2.75rem;
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--champagne);
+    color: var(--perunggu-muda);
     text-decoration: underline;
     text-underline-offset: 0.3em;
 }
@@ -388,7 +388,7 @@ body.halaman-feed {
     align-items: center;
     min-height: 2.75rem;
     font-weight: 600;
-    color: var(--champagne);
+    color: var(--perunggu-muda);
     text-decoration: underline;
     text-underline-offset: 0.3em;
 }
@@ -456,7 +456,7 @@ body.halaman-feed {
 }
 
 .rel__harga {
-    color: var(--champagne);
+    color: var(--perunggu-muda);
 }
 
 .rel__akun--terjual {
@@ -476,11 +476,11 @@ body.halaman-feed {
 }
 
 .rel__akun[aria-current] {
-    background: var(--gold);
+    background: var(--perak);
     color: var(--background);
 }
 
-/* Di atas emas, sorotan dibalik menjadi emas di atas hitam. */
+/* Di atas perak, sorotan dibalik menjadi perunggu di atas biru tua. */
 .rel__akun[aria-current] .sorot {
     background: var(--background);
 }
@@ -591,7 +591,7 @@ body.halaman-feed {
     overflow: hidden;
     font-size: 0.875rem;
     line-height: 1.5;
-    color: #cfc9bd;
+    color: var(--teks-lembut);
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -615,12 +615,12 @@ body.halaman-feed {
 }
 
 .kartu:has(.kartu__judul a:focus-visible) {
-    outline: 2px solid var(--gold);
+    outline: 2px solid var(--perunggu);
     outline-offset: 2px;
 }
 
 .kartu:hover .kartu__judul {
-    color: var(--champagne);
+    color: var(--perunggu-muda);
 }
 
 .kartu .media__putar,
@@ -853,7 +853,7 @@ body.halaman-feed {
 
     .slide__info {
         padding: 2rem 1rem calc(1rem + env(safe-area-inset-bottom));
-        background: linear-gradient(to bottom, transparent, rgba(11, 11, 11, 0.85) 2.5rem);
+        background: linear-gradient(to bottom, transparent, rgba(16, 32, 63, 0.9) 2.5rem);
     }
 
     .slide__judul {
@@ -957,14 +957,14 @@ body.halaman-feed {
     font-family: var(--font-display);
     font-size: 6rem;
     line-height: 1;
-    color: var(--gold);
+    color: var(--perunggu);
 }
 .halaman-kosong__judul {
     margin-top: 0.5rem;
     font-family: var(--font-display);
     font-size: 2.5rem;
     letter-spacing: 0.03em;
-    color: var(--champagne);
+    color: var(--perunggu-muda);
 }
 .halaman-kosong__teks {
     margin: 0.75rem auto 1.5rem;

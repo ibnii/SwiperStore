@@ -2,8 +2,8 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    border-bottom: 1px solid rgba(42, 42, 42, 0.7);
-    background: rgba(11, 11, 11, 0.85);
+    border-bottom: 1px solid var(--border);
+    background: rgba(16, 32, 63, 0.9);
     backdrop-filter: blur(12px);
 }
 
@@ -22,7 +22,7 @@
 }
 
 .situs-footer {
-    border-top: 1px solid rgba(42, 42, 42, 0.7);
+    border-top: 1px solid var(--border);
 }
 
 .situs-footer__isi {

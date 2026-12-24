@@ -45,6 +45,9 @@ $og_gambar = $og_gambar ?? [URL_APLIKASI . aset('img/bagikan.jpg'), 1200, 630, '
         <?= json_ld($data_terstruktur) ?>
 
     <?php endif; ?>
+    <?php if (!$area_admin): ?>
+        <meta name="theme-color" content="#10203f">
+    <?php endif; ?>
     <link rel="icon" href="<?= e(aset('img/favicon.png')) ?>" type="image/png">
     <link rel="apple-touch-icon" href="<?= e(aset('img/favicon.png')) ?>">
     <?php if (!$area_admin): ?>
@@ -68,8 +71,8 @@ $og_gambar = $og_gambar ?? [URL_APLIKASI . aset('img/bagikan.jpg'), 1200, 630, '
     <header class="situs-header">
         <div class="wadah situs-header__isi">
             <a class="merek" href="/">
-                <img class="merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="40" height="40">
-                <span>Swiper Store</span>
+                <img class="merek__logo" src="<?= e(aset('img/lambang.svg')) ?>" alt="" width="230" height="265">
+                <span>Swiper <span class="merek__aksen">Store</span></span>
             </a>
             <span class="situs-header__slogan">Jual akun PUBG</span>
             <?php if (!empty($bagian_header)): ?>

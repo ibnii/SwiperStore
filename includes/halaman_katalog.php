@@ -15,7 +15,7 @@ if (!defined('APP_MULAI')) {
         <?php endif; ?>
         <p>Halaman <?= $hasil['halaman'] ?> dari <?= $hasil['total_halaman'] ?></p>
         <?php if ($hasil['halaman'] < $hasil['total_halaman']): ?>
-            <a href="<?= e(tautan_katalog($filter, $hasil['halaman'] + 1)) ?>" class="tombol tombol--emas">Akun berikutnya</a>
+            <a href="<?= e(tautan_katalog($filter, $hasil['halaman'] + 1)) ?>" class="tombol tombol--utama">Akun berikutnya</a>
         <?php endif; ?>
     </nav>
 <?php endif; ?>

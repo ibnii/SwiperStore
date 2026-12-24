@@ -10,8 +10,8 @@ if (!defined('APP_MULAI')) {
     <footer class="situs-footer">
         <div class="wadah situs-footer__isi">
             <p class="merek merek--kecil">
-                <img class="merek__logo" src="<?= e(aset('img/logo.webp')) ?>" alt="" width="40" height="40">
-                <span>Swiper Store</span>
+                <img class="merek__logo" src="<?= e(aset('img/lambang.svg')) ?>" alt="" width="230" height="265">
+                <span>Swiper <span class="merek__aksen">Store</span></span>
             </p>
             <p>Akun premium pilihan, transaksi langsung via WhatsApp.</p>
             <?php require __DIR__ . '/kredit.php'; ?>

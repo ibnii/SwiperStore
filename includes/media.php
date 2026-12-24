@@ -198,7 +198,7 @@ function buat_turunan(GdImage $gambar, string $path): bool
 
     $berhasil = tulis_gambar(jalur_kecil($path), static fn (string $berkas): bool => imagewebp($kecil, $berkas, MEDIA_KUALITAS_WEBP));
 
-    // JPG tidak punya transparansi, jadi bagian tembus pandang diisi hitam seperti latar katalog.
+    // JPG tidak punya transparansi, jadi bagian tembus pandang diisi hitam.
     $bagikan = imagecreatetruecolor(imagesx($sumber), imagesy($sumber));
     imagecopy($bagikan, $sumber, 0, 0, 0, 0, imagesx($sumber), imagesy($sumber));
 

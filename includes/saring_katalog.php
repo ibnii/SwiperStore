@@ -64,7 +64,7 @@ $angka_harga = static fn (?int $harga): string => $harga === null ? '' : number_
                 <?php if ($jumlah_filter > 0): ?>
                     <a class="tombol tombol--garis" href="<?= e(tautan_katalog(['sort' => 'terbaru', 'harga_min' => null, 'harga_maks' => null] + $filter, 1)) ?>">Hapus filter</a>
                 <?php endif; ?>
-                <button type="submit" class="tombol tombol--emas">Terapkan</button>
+                <button type="submit" class="tombol tombol--utama">Terapkan</button>
             </div>
         </div>
     </details>

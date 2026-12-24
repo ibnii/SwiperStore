@@ -39,21 +39,22 @@ Katalog akun PUBG yang dikurasi dengan informasi harga dan status yang jujur, ta
 ## Brand Commitments
 
 - Nama: Swiper Store.
-- Katalog publik: palet gelap hitam dengan aksen emas; tipografi Bebas Neue untuk judul dan Plus Jakarta Sans untuk teks.
+- Katalog publik: warna dari logo (diganti dari hitam-emas atas permintaan pemilik, 2026-12-24). Biru tua untuk latar, perunggu untuk tombol, tautan, dan harga di daftar, perak untuk pilihan yang aktif. Bebas Neue untuk judul akun; Plus Jakarta Sans untuk teks dan tulisan merek.
+- Logo di katalog publik: lambang S tanpa kotak latar (`lambang.svg`). Panel admin dan favicon tetap memakai versi berkotak.
 - Nada bahasa Indonesia yang langsung dan sopan.
 - Panel admin punya tampilan sendiri, "Buku Stok" (dipilih pemilik 2026-12-22): dua panel, daftar di kiri dan detail di kanan. Tema terang putih-biru tua dengan stabilo kuning untuk harga yang tersedia; tema gelap memakai palet GitHub Dark. Tema diganti lewat tombol di kepala halaman.
 
 ## Evidence on Hand
 
 - Data akun nyata sudah dikosongkan pada 2026-10-24; template desain memakai data contoh sintetis.
-- Aset merek yang ada: logo dari profil TikTok @swiperstoree (`logo.webp`, `favicon.png`), dua file font WOFF2, dan stylesheet di `assets/`.
+- Aset merek yang ada: logo dari profil TikTok @swiperstoree (`logo.webp`, `favicon.png`), lambang S dalam bentuk vektor (`lambang.svg`), dua file font WOFF2, dan stylesheet di `assets/`.
 
 ## Product Principles
 
 1. Status stok harus terbaca dalam sekali pandai, bukan setelah membaca tombol.
 2. Aksi yang paling sering dipakai mendapat ruang paling besar; aksi berisiko disembunyikan tetapi tetap terjangkau.
 3. Dashboard harus tetap cepat dipakai di layar ponsel tanpa scroll berlebihan.
-4. Identitas hitam-emas dipertahankan di katalog publik; kemewahan datang dari presisi, bukan ornamen.
+4. Identitas biru tua, perunggu, dan perak dari logo dipertahankan di katalog publik; kemewahan datang dari presisi, bukan ornamen.
 5. Jangan menambah fitur yang belum ada di backend hanya demi tampilan.
 
 ## Accessibility & Inclusion
