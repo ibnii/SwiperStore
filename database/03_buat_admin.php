@@ -39,11 +39,16 @@ if (mb_strlen($sandi) < 12) {
 
 $hash = password_hash($sandi, PASSWORD_ARGON2ID);
 
+// Sesi lama ikut dihapus, supaya kata sandi yang bocor tidak bisa terus dipakai setelah diganti.
+$pdo->beginTransaction();
 $stmt = $pdo->prepare(
     'INSERT INTO admin (email, hash_kata_sandi)
      VALUES (?, ?)
-     ON CONFLICT (email) DO UPDATE SET hash_kata_sandi = EXCLUDED.hash_kata_sandi',
+     ON CONFLICT (email) DO UPDATE SET hash_kata_sandi = EXCLUDED.hash_kata_sandi
+     RETURNING id',
 );
 $stmt->execute([$email, $hash]);
+$pdo->prepare('DELETE FROM sesi_admin WHERE id_admin = ?')->execute([$stmt->fetchColumn()]);
+$pdo->commit();
 
 fwrite(STDOUT, "Admin {$email} siap dipakai.\n");

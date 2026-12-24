@@ -2,6 +2,11 @@
 declare(strict_types=1);
 
 // Router khusus server pengembangan: php -S localhost:8000 router.php
+if (PHP_SAPI !== 'cli-server') {
+    http_response_code(404);
+    exit;
+}
+
 $jalur = rawurldecode((string) (parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/'));
 
 function tolak_404(): never

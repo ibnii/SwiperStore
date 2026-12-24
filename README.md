@@ -54,7 +54,7 @@ SwiperStore/
    php database/03_buat_admin.php admin@swiperstore.id
    ```
 
-   Skrip meminta kata sandi (minimal 12 karakter). Jalankan ulang perintah yang sama untuk mengganti kata sandi.
+   Skrip meminta kata sandi (minimal 12 karakter). Jalankan ulang perintah yang sama untuk mengganti kata sandi; semua perangkat yang sedang masuk otomatis keluar.
 5. Pastikan folder runtime dapat ditulis:
 
    ```bash

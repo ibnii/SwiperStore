@@ -45,7 +45,7 @@ if (is_post()) {
                     $kode = simpan_akun($pdo, $validasi['data'], $berkas);
                     flash('sukses', 'Akun ' . $kode . ' berhasil dibuat.');
                     redirect('/admin');
-                } catch (RuntimeException $e) {
+                } catch (GalatGambar $e) {
                     $errors['gambar'] = $e->getMessage();
                 } catch (Throwable $e) {
                     error_log('Gagal menyimpan akun: ' . $e->getMessage());

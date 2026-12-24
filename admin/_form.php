@@ -153,10 +153,6 @@ $ringkasan_error = array_filter($ringkasan_error, static fn (array $item): bool 
             <?php endif; ?>
         </div>
 
-        <?php if ($mode === 'edit' && $nilai['terjual']): ?>
-            <input type="hidden" name="terjual" value="1">
-        <?php endif; ?>
-
         <div class="form-aksi">
             <button type="submit" class="tombol tombol--utama"><?= $mode === 'edit' ? 'Simpan perubahan' : 'Tambah akun' ?></button>
             <a href="<?= e(tautan_admin($filter)) ?>" class="tombol">Batal</a>

@@ -6,6 +6,11 @@ const MEDIA_MAKS_PIKSEL = 40000000;
 const MEDIA_MAKS_SISI = 1600;
 const MEDIA_KUALITAS_WEBP = 80;
 
+/** Pesannya aman ditampilkan ke admin; galat lain, termasuk dari database, tidak. */
+class GalatGambar extends RuntimeException
+{
+}
+
 function folder_unggahan(): string
 {
     return __DIR__ . '/../storage/uploads';
@@ -139,46 +144,46 @@ function simpan_gambar_akun(array $berkas): array
     $galat = galat_upload($berkas);
 
     if ((int) ($berkas['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-        throw new RuntimeException($galat);
+        throw new GalatGambar($galat);
     }
 
     if ((int) ($berkas['size'] ?? 0) <= 0 || (int) $berkas['size'] > MEDIA_MAKS_BYTE) {
-        throw new RuntimeException('Ukuran gambar melebihi batas 8 MB.');
+        throw new GalatGambar('Ukuran gambar melebihi batas 8 MB.');
     }
 
     $tmp = (string) ($berkas['tmp_name'] ?? '');
 
     if ($tmp === '' || !is_uploaded_file($tmp)) {
-        throw new RuntimeException('Gambar tidak valid.');
+        throw new GalatGambar('Gambar tidak valid.');
     }
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $mime = (string) $finfo->file($tmp);
 
     if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
-        throw new RuntimeException('Format gambar harus JPG, PNG, atau WebP.');
+        throw new GalatGambar('Format gambar harus JPG, PNG, atau WebP.');
     }
 
     $info = @getimagesize($tmp);
 
     if ($info === false) {
-        throw new RuntimeException('Gambar tidak dapat dibaca.');
+        throw new GalatGambar('Gambar tidak dapat dibaca.');
     }
 
     [$lebar, $tinggi, $tipe] = $info;
 
     if (!in_array($tipe, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
-        throw new RuntimeException('Format gambar harus JPG, PNG, atau WebP.');
+        throw new GalatGambar('Format gambar harus JPG, PNG, atau WebP.');
     }
 
     if ($lebar < 1 || $tinggi < 1 || $lebar * $tinggi > MEDIA_MAKS_PIKSEL) {
-        throw new RuntimeException('Resolusi gambar terlalu besar (maksimal 40 megapiksel).');
+        throw new GalatGambar('Resolusi gambar terlalu besar (maksimal 40 megapiksel).');
     }
 
     $gambar = buka_gambar($tmp, $tipe);
 
     if ($gambar === false) {
-        throw new RuntimeException('Gambar tidak dapat diproses.');
+        throw new GalatGambar('Gambar tidak dapat diproses.');
     }
 
     try {
@@ -200,7 +205,7 @@ function simpan_gambar_akun(array $berkas): array
             $diubah = imagescale($gambar, $lebar_baru, $tinggi_baru, IMG_BILINEAR_FIXED);
 
             if ($diubah === false) {
-                throw new RuntimeException('Gambar gagal diperkecil.');
+                throw new GalatGambar('Gambar gagal diperkecil.');
             }
 
             $gambar = $diubah;
@@ -215,7 +220,7 @@ function simpan_gambar_akun(array $berkas): array
         $folder = folder_unggahan() . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $folder_relatif);
 
         if (!is_dir($folder) && !mkdir($folder, 0750, true) && !is_dir($folder)) {
-            throw new RuntimeException('Folder gambar tidak dapat dibuat.');
+            throw new GalatGambar('Folder gambar tidak dapat dibuat.');
         }
 
         $nama = bin2hex(random_bytes(16)) . '.webp';
@@ -225,14 +230,14 @@ function simpan_gambar_akun(array $berkas): array
 
         if (!imagewebp($gambar, $sementara, MEDIA_KUALITAS_WEBP)) {
             @unlink($sementara);
-            throw new RuntimeException('Gambar gagal dikonversi ke WebP.');
+            throw new GalatGambar('Gambar gagal dikonversi ke WebP.');
         }
 
         chmod($sementara, 0640);
 
         if (!rename($sementara, $tujuan)) {
             @unlink($sementara);
-            throw new RuntimeException('Gambar gagal disimpan.');
+            throw new GalatGambar('Gambar gagal disimpan.');
         }
 
         return ['jalur' => $jalur_relatif, 'path' => $tujuan];
@@ -260,5 +265,9 @@ function hapus_gambar_akun(string $jalur): void
 
     if (!rename($path, $tujuan)) {
         @unlink($path);
+        return;
     }
+
+    // cron/bersihkan.php menghitung umur dari waktu ubah, jadi dimulai saat dibuang, bukan saat diunggah.
+    touch($tujuan);
 }

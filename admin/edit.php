@@ -18,7 +18,6 @@ $nilai = [
     'deskripsi' => $akun['deskripsi'],
     'harga' => (string) $akun['harga'],
     'tautan_video' => $akun['tautan_video'],
-    'terjual' => $akun['terjual'],
 ];
 $errors = [];
 $error_umum = null;
@@ -32,7 +31,6 @@ if (is_post()) {
             'deskripsi' => input($_POST, 'deskripsi'),
             'harga' => input($_POST, 'harga'),
             'tautan_video' => input($_POST, 'tautan_video'),
-            'terjual' => isset($_POST['terjual']),
         ];
 
         if (!csrf_valid()) {
@@ -56,7 +54,7 @@ if (is_post()) {
                 } catch (AkunTidakDitemukan) {
                     require __DIR__ . '/../404.php';
                     exit;
-                } catch (RuntimeException $e) {
+                } catch (GalatGambar $e) {
                     $errors['gambar'] = $e->getMessage();
                 } catch (Throwable $e) {
                     error_log('Gagal memperbarui akun: ' . $e->getMessage());

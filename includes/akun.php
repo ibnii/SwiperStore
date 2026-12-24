@@ -349,6 +349,7 @@ function simpan_akun(PDO $pdo, array $data, array $berkas): string
     }
 }
 
+/** Status terjual sengaja tidak disentuh: form yang dibuka lebih dulu bisa membawa status lama. */
 function ubah_akun(PDO $pdo, int $id, array $data, ?array $berkas): string
 {
     $lama = ambil_akun($pdo, $id);
@@ -364,7 +365,6 @@ function ubah_akun(PDO $pdo, int $id, array $data, ?array $berkas): string
     }
 
     try {
-        $terjual = $data['terjual'] ? 'TRUE' : 'FALSE';
         $stmt = $pdo->prepare(
             "UPDATE akun SET
                 judul = ?,
@@ -373,8 +373,6 @@ function ubah_akun(PDO $pdo, int $id, array $data, ?array $berkas): string
                 penyedia_video = ?,
                 tautan_video = ?,
                 jalur_gambar = ?,
-                terjual = {$terjual},
-                terjual_pada = CASE WHEN {$terjual} THEN COALESCE(terjual_pada, CURRENT_TIMESTAMP) ELSE NULL END,
                 diperbarui_pada = CURRENT_TIMESTAMP
              WHERE id = ?
              RETURNING kode",
