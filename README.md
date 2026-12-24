@@ -12,14 +12,15 @@ SwiperStore/
 ├── akun/detail.php        detail akun + video + tombol WhatsApp
 ├── auth/                  login.php, logout.php
 ├── admin/                 index.php, tambah.php, edit.php, hapus.php, status.php, kata_sandi.php, pratinjau_video.php, dan potongan berawalan _
-├── config/                koneksi.php, aplikasi.php
+├── config/                koneksi.php, aplikasi.php, hiasan.php (jadwal hiasan hari besar)
 ├── includes/              bootstrap, helper, sesi, auth, pencarian, media, video, WhatsApp, query akun
 ├── database/              01_schema.sql, 02_migrasi_next.sql, 03_buat_admin.php
 ├── cron/                  bersihkan.php, buat_turunan.php
 ├── deploy/                nginx/, php-fpm/, backup/
 ├── docker/                image web dan PHP, IP asli pengunjung, jadwal backup
 ├── compose.yml            website, database, backup, dan Cloudflare Tunnel di Docker
-├── assets/                css/, js/ (katalog.js, admin.js), fonts/, img/
+├── assets/                css/, js/ (katalog.js, admin.js), fonts/, img/, hiasan/ (tema hari besar)
+├── docs/                  hiasan.md (mengganti dan membuat tema hari besar)
 ├── storage/               uploads/ (gambar), trash/, sessions/
 ├── router.php             router server pengembangan
 ├── tests/                 unit.php, integrasi.sh
@@ -198,6 +199,10 @@ docker compose exec -u www-data app php cron/buat_turunan.php
 ```
 
 Di VPS: `sudo -u www-data php cron/buat_turunan.php`.
+
+## Hiasan hari besar
+
+Katalog publik bisa dihias per hari besar, misalnya Natal. Jadwalnya di `config/hiasan.php`, dan tiap tema punya folder sendiri di `assets/hiasan/`. Menghapus barisnya dari jadwal mengembalikan katalog ke desain asli. Cara mengganti tanggal, mencopot, dan membuat tema baru ada di [docs/hiasan.md](docs/hiasan.md).
 
 ## Tes
 

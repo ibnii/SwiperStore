@@ -1,0 +1,392 @@
+/*
+ * Mesin hiasan hari besar: bentuk dan letak yang sama untuk semua tema.
+ * Hanya dimuat saat ada tema aktif. Gambar dan warnanya diisi <tema>/gaya.css lewat variabel --hiasan-*;
+ * variabel yang tidak diisi berarti bagian itu tidak tampil. Panduannya di docs/hiasan.md.
+ */
+
+/* ---------- Ornamen logo ---------- */
+/* --satuan adalah satu satuan gambar lambang.svg, jadi ornamen ikut ukuran logonya. */
+[data-hiasan] .merek {
+    --satuan: calc(2.75rem / 265);
+    position: relative;
+}
+
+[data-hiasan] .merek--kecil {
+    --satuan: calc(2.125rem / 265);
+}
+
+[data-hiasan] .merek::before {
+    position: absolute;
+    top: calc(50% - 187.5 * var(--satuan));
+    left: calc(-60 * var(--satuan));
+    width: calc(300 * var(--satuan));
+    height: calc(140 * var(--satuan));
+    background: var(--hiasan-logo, none) center / 100% 100% no-repeat;
+    pointer-events: none;
+    content: "";
+}
+
+/* ---------- Partikel dan pemandangan, di belakang isi halaman ---------- */
+/* Selama halaman belum digulir, header tembus supaya partikel terlihat turun dari atas. */
+[data-hiasan] .situs-header {
+    transition: background-color 200ms ease;
+}
+
+[data-hiasan][data-hiasan-di-atas] .situs-header {
+    background: transparent;
+    backdrop-filter: none;
+}
+
+.hiasan-partikel,
+body > .hiasan-pemandangan {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.hiasan-pemandangan {
+    position: relative;
+    height: 17rem;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.hiasan-pemandangan__jauh {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+}
+
+.hiasan-pemandangan__dekat {
+    position: absolute;
+    bottom: 1.25rem;
+    left: 50%;
+    height: 9.5rem;
+    max-width: none;
+    transform: translateX(-50%);
+}
+
+/* Mode layar tidak punya footer: latarnya rebah di dasar layar, gambar dekatnya kecil di celah antara teks dan harga. */
+body > .hiasan-pemandangan {
+    top: auto;
+    height: 12rem;
+}
+
+body > .hiasan-pemandangan .hiasan-pemandangan__dekat {
+    right: 42.5rem;
+    bottom: 0.25rem;
+    left: auto;
+    height: 4.5rem;
+    transform: none;
+}
+
+/* Di halaman bergulir, pemandangan menjadi bagian atas footer dan teksnya berdiri di tanahnya. */
+[data-hiasan] .situs-footer:has(> .hiasan-pemandangan) {
+    border: 0;
+    background: linear-gradient(to top, var(--hiasan-tanah) calc(100% - 16.75rem), transparent 0);
+}
+
+.hiasan-pemandangan ~ .situs-footer__isi {
+    padding-block: 1.25rem 1.75rem;
+    color: var(--teks-lembut);
+}
+
+.hiasan-pemandangan ~ .situs-footer__isi .kredit {
+    color: inherit;
+}
+
+/* ---------- Tepi atas: kartu, foto, dan tutup kado ---------- */
+[data-hiasan] :where(.kartu, .slide__info, .detail__media, .hiasan-tutup)::before {
+    --tebal: 1px;
+    position: absolute;
+    top: -8px;
+    right: 3px;
+    left: 3px;
+    z-index: 1;
+    border-style: solid;
+    border-color: transparent;
+    border-width: calc(16 * var(--tebal)) calc(24 * var(--tebal)) 0;
+    border-image: var(--hiasan-tepi, none) 16 24 0 / calc(16 * var(--tebal)) calc(24 * var(--tebal)) 0 round;
+    /* Pita di bawah gambar, menutup celah tipis di sambungan ujung dan tengahnya. */
+    background: var(--hiasan-tepi-celah, none) 50% calc(5 * var(--tebal)) / calc(100% - 20px) calc(3.25 * var(--tebal)) no-repeat border-box;
+    pointer-events: none;
+    content: "";
+}
+
+[data-hiasan] :where(.slide__info, .detail__media) {
+    position: relative;
+}
+
+[data-hiasan] .slide__info::before {
+    --tebal: 1.35px;
+    top: -11px;
+    right: 0;
+    left: 0;
+}
+
+[data-hiasan] .detail__media::before {
+    right: calc(2rem + 3px);
+    left: calc(2rem + 3px);
+}
+
+/* Kartu tidak lagi memotong isinya supaya tepinya bisa menyembul; sudut fotonya dibulatkan sendiri. */
+[data-hiasan] .kartu {
+    overflow: visible;
+}
+
+[data-hiasan] .kartu > .media {
+    border-radius: 0.75rem 0.75rem 0 0;
+}
+
+/* ---------- Kado: tombol beli dan akun terpilih di daftar ---------- */
+/* Kelas .hiasan-kado dan tutupnya dipasang inti.js kalau tema mengisi bagian "kado". */
+.hiasan-kado {
+    --pita-kiri: 2.125rem;
+    --pita-lebar: 0.75rem;
+    position: relative;
+}
+
+.tombol.hiasan-kado {
+    padding-top: 0.9375rem;
+    background-image: var(--hiasan-kertas-tombol, none);
+    background-position: 50% 0.5rem;
+    isolation: isolate;
+}
+
+/* Simpul pita butuh ruang supaya tidak menyentuh angka harga, juga saat tutupnya terangkat. */
+[data-hiasan] .beli__harga {
+    margin-bottom: 1.25rem;
+}
+
+/* Pita di badan kado. */
+.tombol.hiasan-kado::before,
+.rel__akun.hiasan-kado[aria-current]::before {
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: var(--pita-kiri);
+    width: var(--pita-lebar);
+    background: var(--hiasan-pita, none);
+    pointer-events: none;
+    content: "";
+}
+
+.hiasan-tutup {
+    position: absolute;
+    top: -4px;
+    right: -3px;
+    left: -3px;
+    z-index: 1;
+    height: 13px;
+    border-radius: 4px 4px 2px 2px;
+    background: var(--hiasan-tutup-tombol);
+    box-shadow: 0 2px 3px rgba(16, 32, 63, 0.35);
+    pointer-events: none;
+    transform-origin: 100% 100%;
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hiasan-tutup::after {
+    position: absolute;
+    inset: 0 auto 0 calc(var(--pita-kiri) + 3px);
+    width: var(--pita-lebar);
+    background: var(--hiasan-pita, none);
+    content: "";
+}
+
+.hiasan-tutup .hiasan-tutup__simpul {
+    position: absolute;
+    bottom: calc(100% - 5px);
+    left: calc(var(--pita-kiri) + var(--pita-lebar) / 2 + 3px);
+    z-index: 2;
+    width: 2.5rem;
+    max-width: none;
+    height: auto;
+    margin-left: -1.25rem;
+    border-radius: 0;
+    filter: none;
+}
+
+/* Saat disorot, tutupnya terangkat dan cahaya keluar dari dalam kado. */
+.tombol.hiasan-kado::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1rem;
+    border-radius: 4px 4px 0 0;
+    background: var(--hiasan-cahaya, none);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    content: "";
+}
+
+@media (hover: hover) {
+    .tombol.hiasan-kado:hover::after {
+        opacity: 1;
+    }
+
+    .tombol.hiasan-kado:hover .hiasan-tutup {
+        transform: translateY(-6px) rotate(1.1deg);
+    }
+}
+
+.tombol.hiasan-kado:focus-visible::after {
+    opacity: 1;
+}
+
+.tombol.hiasan-kado:focus-visible .hiasan-tutup {
+    transform: translateY(-6px) rotate(1.1deg);
+}
+
+.tombol.hiasan-kado:active .hiasan-tutup {
+    transform: none;
+    transition-duration: 80ms;
+}
+
+/* Pita kartu lewat tepat di celah antara foto dan teks. Tepi samping 3 px disisakan untuk tutupnya. */
+.rel__akun.hiasan-kado {
+    --pita-kiri: calc(6.75rem - 3px + 0.1875rem);
+    --pita-lebar: 0.5rem;
+    padding-inline: calc(0.75rem - 3px);
+    border-inline: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+.rel__akun.hiasan-kado[aria-current] {
+    background-image: var(--hiasan-kertas-kartu, none);
+}
+
+.rel__akun .hiasan-tutup {
+    display: none;
+    height: 11px;
+    background: var(--hiasan-tutup-kartu);
+}
+
+.rel__akun[aria-current] .hiasan-tutup {
+    display: block;
+    animation: hiasan-tutup 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rel__akun.hiasan-kado[aria-current]::before {
+    transform-origin: 50% 0;
+    animation: hiasan-pita 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rel__akun .hiasan-tutup .hiasan-tutup__simpul {
+    width: 2.125rem;
+    margin-left: -1.0625rem;
+}
+
+@keyframes hiasan-tutup {
+    from {
+        opacity: 0;
+        transform: translateY(-14px) rotate(-2deg);
+    }
+}
+
+@keyframes hiasan-pita {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+/* Ruang untuk simpul pita kalau akun pertama yang terpilih. */
+[data-hiasan] .rel ul:has(.hiasan-kado) {
+    margin-top: -0.375rem;
+    padding-top: 1.375rem;
+}
+
+/* ---------- Hadiah di atas tutup kado, di sebelah kanan harga ---------- */
+.hiasan-hadiah {
+    position: absolute;
+    right: 0.875rem;
+    bottom: calc(100% - 1px);
+    width: 2.625rem;
+    pointer-events: none;
+}
+
+.hiasan-hadiah img {
+    width: 100%;
+}
+
+.hiasan-hadiah__isi {
+    transform-origin: 50% 100%;
+}
+
+.hiasan-hadiah .hiasan-hadiah__pembawa {
+    position: absolute;
+    bottom: calc(100% - 0.375rem);
+    left: 50%;
+    width: 5.25rem;
+    max-width: none;
+    margin-left: -2.625rem;
+}
+
+/* ---------- Penghenti gerakan ---------- */
+.hiasan-penghenti {
+    min-height: 2.75rem;
+    margin: -0.875rem 0 -0.875rem 0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+}
+
+.hiasan-penghenti:hover {
+    color: var(--foreground);
+}
+
+@media (max-width: 860px) {
+    [data-hiasan] .slide__info::before {
+        content: none;
+    }
+
+    /* Di mode layar tidak ada celah kosong; gambar dekatnya tetap ada di footer mode kartu dan detail. */
+    body > .hiasan-pemandangan .hiasan-pemandangan__dekat {
+        display: none;
+    }
+
+    [data-hiasan] .detail__media::before {
+        right: 0;
+        left: 0;
+    }
+}
+
+/* Ponsel tegak: foto memenuhi layar, jadi latar buramnya ditipiskan supaya partikel dan pemandangan tetap terlihat. */
+@media (max-width: 860px) and (min-height: 541px) {
+    [data-hiasan] .slide__latar {
+        opacity: 0.4;
+    }
+
+    [data-hiasan] .slide__info {
+        background: linear-gradient(to bottom, transparent, rgba(16, 32, 63, 0.5) 2.5rem);
+    }
+}
+
+/* Kartu kecil di ponsel: pitanya menepi supaya tulisan tombol tetap bersih. */
+@media (max-width: 560px) {
+    .kartu .hiasan-kado {
+        --pita-kiri: 0.3125rem;
+        --pita-lebar: 0.4375rem;
+    }
+
+    .kartu .hiasan-tutup .hiasan-tutup__simpul {
+        width: 1.75rem;
+        margin-left: -0.875rem;
+    }
+}
+
+@media (max-width: 350px) {
+    .kartu .hiasan-kado::before,
+    .kartu .hiasan-tutup::after {
+        content: none;
+    }
+}

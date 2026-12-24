@@ -6,6 +6,7 @@ define('APP_MULAI', true);
 require_once __DIR__ . '/../config/aplikasi.php';
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/hiasan.php';
 require_once __DIR__ . '/sesi.php';
 
 date_default_timezone_set(ZONA_WAKTU);

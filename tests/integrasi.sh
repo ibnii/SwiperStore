@@ -144,6 +144,13 @@ H="$(curl -s "$B/sitemap.xml")"
 cek "sitemap berisi beranda dan akun tersedia saja" "$(app php -r '$x = simplexml_load_string(stream_get_contents(STDIN)); echo count($x->url);' <<<"$H")" "$(sql 'select count(*) + 1 from akun where not terjual')"
 cek "robots.txt menunjuk sitemap" "$(hitung "Sitemap: $S/sitemap.xml" "$(curl -s "$B/robots.txt")")" 1
 
+echo "== Hiasan hari besar"
+H="$(curl -s "$B/?hiasan=natal")"
+cek "hiasan terpasang: penanda, gaya, dan skrip" "$(hitung '<html lang="id" data-hiasan="natal">' "$H") $(grep -o '/assets/hiasan/[^"?]*' <<<"$H" | tr '\n' ' ')" "1 /assets/hiasan/inti.css /assets/hiasan/natal/gaya.css /assets/hiasan/inti.js /assets/hiasan/natal/tema.js "
+cek "tanpa hiasan tidak ada sisa di halaman" "$(hitung hiasan "$(curl -s "$B/?hiasan=mati")")" 0
+cek "area admin tidak pernah dihias" "$(hitung hiasan "$(curl -s "$B/admin/login?hiasan=natal")")" 0
+cek "semua berkas yang dipanggil tema ada" "$(app sh -c 'cd assets/hiasan && for t in */; do { grep -ho "/assets/hiasan/[^\")]*" "$t"gaya.css | sed "s#^/assets/hiasan/##"; grep -ho "\"[^\"]*\.svg\"" "$t"tema.js | tr -d "\"" | sed "s#^#$t#"; } | while read -r f; do [ -f "$f" ] || echo "$f"; done; done')" ""
+
 echo "== Sesi dan header"
 H="$(curl -s -D - -o /dev/null "$B/")"
 cek "pengunjung katalog tidak dibuatkan sesi" "$(grep -c -i 'set-cookie' <<<"$H") $(grep -c -i 'no-store' <<<"$H")" "0 0"

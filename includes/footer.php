@@ -22,5 +22,9 @@ if (!defined('APP_MULAI')) {
 <?php foreach ($skrip ?? [] as $nama_skrip): ?>
     <script src="<?= e(aset('js/' . $nama_skrip . '.js')) ?>" defer></script>
 <?php endforeach; ?>
+<?php if (($hiasan ?? null) !== null): ?>
+    <script src="<?= e(aset('hiasan/inti.js')) ?>" defer></script>
+    <script src="<?= e(aset("hiasan/{$hiasan}/tema.js")) ?>" defer></script>
+<?php endif; ?>
 </body>
 </html>

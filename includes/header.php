@@ -11,13 +11,14 @@ $deskripsi_halaman = $deskripsi_halaman ?? 'Swiper Store, katalog akun premium p
 $area_admin = $area_admin ?? false;
 $gaya = $gaya ?? [];
 $skrip = $skrip ?? [];
+$hiasan = $area_admin ? null : hiasan_aktif();
 // Halaman yang boleh diindeks mengisi $jalur_kanonik sendiri, tanpa pelacak dan pilihan tampilan.
 $kanonik = isset($jalur_kanonik) ? URL_APLIKASI . $jalur_kanonik : null;
 $og_gambar = $og_gambar ?? [URL_APLIKASI . aset('img/bagikan.jpg'), 1200, 630, 'Logo Swiper Store'];
 [$og_url, $og_lebar, $og_tinggi, $og_alt] = $og_gambar;
 ?>
 <!DOCTYPE html>
-<html lang="id"<?= $area_admin ? atribut_tema() : '' ?>>
+<html lang="id"<?= $area_admin ? atribut_tema() : '' ?><?= $hiasan !== null ? ' data-hiasan="' . e($hiasan) . '"' : '' ?>>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -61,6 +62,10 @@ $og_gambar = $og_gambar ?? [URL_APLIKASI . aset('img/bagikan.jpg'), 1200, 630, '
     <?php foreach ($gaya as $nama_gaya): ?>
         <link rel="stylesheet" href="<?= e(aset('css/' . $nama_gaya . '.css')) ?>">
     <?php endforeach; ?>
+    <?php if ($hiasan !== null): ?>
+        <link rel="stylesheet" href="<?= e(aset('hiasan/inti.css')) ?>">
+        <link rel="stylesheet" href="<?= e(aset("hiasan/{$hiasan}/gaya.css")) ?>">
+    <?php endif; ?>
 </head>
 <body class="<?= $area_admin ? 'area-admin' : 'area-publik' ?><?= !empty($kelas_badan) ? ' ' . e($kelas_badan) : '' ?>">
 <a class="lewati-ke-konten" href="#konten">Lewati ke konten</a>

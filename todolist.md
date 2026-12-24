@@ -69,6 +69,7 @@ Dikerjakan saat toko mulai berkembang. Pemilik yang menentukan waktunya.
 | Video demo di website asli memakai URL saja | Mengikuti project awal. Unggah file video hanya pernah ada di prototipe; tanyakan dulu kalau mau ditambahkan |
 | Di ponsel tegak, satu akun satu layar dengan geseran menempel seperti TikTok; video diputar saat ditekan | Dipilih pemilik 24 Desember 2026 |
 | Warna katalog mengikuti logo: biru tua, perunggu, dan perak (sebelumnya hitam-emas) | Diminta pemilik 24 Desember 2026 |
+| Hiasan hari besar berupa modul: satu mesin, satu folder per tema, satu file jadwal | Diminta pemilik 24 Desember 2026, supaya bisa dicopot dan diganti (Imlek, Idul Fitri) tanpa membangun ulang |
 | Tetap Bebas Neue dan Plus Jakarta Sans | Identitas merek di `PRODUCT.md` |
 
 ## Aturan kerja
@@ -98,4 +99,5 @@ Dikerjakan saat toko mulai berkembang. Pemilik yang menentukan waktunya.
 | `includes/cari.php` | Pencarian per kata, sorotan, dan cuplikan deskripsi |
 | `assets/css/katalog.css`, `detail.css`, `media.css` | Gaya katalog, detail, dan bagian yang dipakai bersama |
 | `assets/js/katalog.js` | Filter otomatis, pemutar video, dan penanda akun aktif |
+| `config/hiasan.php`, `assets/hiasan/` | Jadwal dan tema hiasan hari besar; panduannya di `docs/hiasan.md` |
 | `compose.yml`, `docker/` | Website, tunnel, dan backup di Docker |

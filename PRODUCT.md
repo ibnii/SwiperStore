@@ -54,7 +54,7 @@ Katalog akun PUBG yang dikurasi dengan informasi harga dan status yang jujur, ta
 1. Status stok harus terbaca dalam sekali pandai, bukan setelah membaca tombol.
 2. Aksi yang paling sering dipakai mendapat ruang paling besar; aksi berisiko disembunyikan tetapi tetap terjangkau.
 3. Dashboard harus tetap cepat dipakai di layar ponsel tanpa scroll berlebihan.
-4. Identitas biru tua, perunggu, dan perak dari logo dipertahankan di katalog publik; kemewahan datang dari presisi, bukan ornamen.
+4. Identitas biru tua, perunggu, dan perak dari logo dipertahankan di katalog publik; kemewahan datang dari presisi, bukan ornamen. Pengecualiannya hiasan hari besar, yang hanya tampil sesuai jadwal dan bisa dicopot tanpa mengubah desain dasarnya.
 5. Jangan menambah fitur yang belum ada di backend hanya demi tampilan.
 
 ## Accessibility & Inclusion

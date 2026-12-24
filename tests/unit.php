@@ -13,6 +13,7 @@ require_once __DIR__ . '/../config/aplikasi.php';
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/akun.php';
 require_once __DIR__ . '/../includes/whatsapp.php';
+require_once __DIR__ . '/../includes/hiasan.php';
 
 $gagal = 0;
 
@@ -135,6 +136,40 @@ cek('JSON-LD tidak bisa menutup tag script', false, static fn () => str_contains
 
 /* WhatsApp */
 cek('nomor 08 menjadi 628', '6281234567890', static fn () => normalisasi_nomor_wa('0812-3456-7890'));
+
+/* Hiasan hari besar */
+$jadwal = [
+    ['tema' => 'natal', 'dari' => '12-18', 'sampai' => '12-26'],
+];
+$hiasan = static fn (string $hari, array $daftar, string $paksa = ''): callable => static fn () => tema_hiasan($daftar, $hari, $paksa);
+cek('hiasan tampil sejak hari pertama', 'natal', $hiasan('2026-12-18', $jadwal));
+cek('hiasan masih tampil di hari terakhir', 'natal', $hiasan('2026-12-26', $jadwal));
+cek('hiasan belum tampil sehari sebelumnya', null, $hiasan('2026-12-17', $jadwal));
+cek('hiasan hilang sehari sesudahnya', null, $hiasan('2026-12-27', $jadwal));
+cek('tanggal tanpa tahun berulang tiap tahun', 'natal', $hiasan('2031-12-20', $jadwal));
+
+$sekali = [['tema' => 'natal', 'dari' => '2027-02-01', 'sampai' => '2027-02-08']];
+cek('tanggal dengan tahun tampil di tahun itu', 'natal', $hiasan('2027-02-06', $sekali));
+cek('tanggal dengan tahun tidak berulang', null, $hiasan('2028-02-06', $sekali));
+
+$lintas = [['tema' => 'natal', 'dari' => '12-30', 'sampai' => '01-02']];
+cek('rentang melewati tahun baru, sisi Desember', 'natal', $hiasan('2026-12-31', $lintas));
+cek('rentang melewati tahun baru, sisi Januari', 'natal', $hiasan('2027-01-02', $lintas));
+cek('rentang melewati tahun baru, di luarnya', null, $hiasan('2027-01-03', $lintas));
+
+cek('jadwal kosong berarti tanpa hiasan', null, $hiasan('2026-12-24', []));
+cek('tema yang foldernya sudah dihapus dilewati', 'natal', $hiasan('2026-12-24', [['tema' => 'sudah-dihapus', 'dari' => '12-01', 'sampai' => '12-31'], ...$jadwal]));
+cek('pratinjau di luar tanggal', 'natal', $hiasan('2026-07-01', $jadwal, 'natal'));
+cek('pratinjau tanpa hiasan', null, $hiasan('2026-12-24', $jadwal, 'mati'));
+cek('pratinjau tema yang tidak ada diabaikan', 'natal', $hiasan('2026-12-24', $jadwal, 'tidak-ada'));
+cek('pratinjau tidak bisa keluar dari folder hiasan', null, $hiasan('2026-07-01', $jadwal, '../css'));
+
+foreach (JADWAL_HIASAN as ['tema' => $tema, 'dari' => $dari, 'sampai' => $sampai]) {
+    cek("jadwal {$tema} punya tema dan tanggal yang benar", true, static fn () => ada_tema_hiasan($tema)
+        && strlen($dari) === strlen($sampai)
+        && preg_match('/^(?:\d{4}-)?(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/D', $dari) === 1
+        && preg_match('/^(?:\d{4}-)?(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/D', $sampai) === 1);
+}
 
 echo $gagal === 0 ? "Semua lolos.\n" : "{$gagal} gagal.\n";
 exit($gagal === 0 ? 0 : 1);

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Tepinya lembut supaya terbaca sebagai salju, bukan titik di antara teks. -->
+  <defs><radialGradient id="a"><stop offset="0" stop-color="#eaf0fa"/><stop offset=".35" stop-color="#eaf0fa" stop-opacity=".75"/><stop offset="1" stop-color="#eaf0fa" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="32" cy="32" r="32" fill="url(#a)"/>
+</svg>

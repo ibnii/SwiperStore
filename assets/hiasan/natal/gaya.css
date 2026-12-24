@@ -1,0 +1,20 @@
+/* Tema Natal: malam di Vikendi, peta salju PUBG. */
+[data-hiasan="natal"] {
+    /* Topi Santa dan salju di bahu perisai. */
+    --hiasan-logo: url("/assets/hiasan/natal/topi.svg");
+
+    /* Salju menumpuk di tepi atas. */
+    --hiasan-tepi: url("/assets/hiasan/natal/salju-tepi.svg");
+    --hiasan-tepi-celah: linear-gradient(#f6f9fd 70%, #bfcde3 0);
+
+    /* Warna tanah bersalju di bawah pemandangan, tempat teks footer. */
+    --hiasan-tanah: #2b4678;
+
+    /* Kado berkertas perunggu dan perak, bermotif lambang toko, dengan pita merah. */
+    --hiasan-kertas-tombol: url("/assets/hiasan/natal/kertas-perunggu.svg");
+    --hiasan-kertas-kartu: url("/assets/hiasan/natal/kertas-perak.svg");
+    --hiasan-tutup-tombol: var(--perunggu-muda);
+    --hiasan-tutup-kartu: #eef2f7;
+    --hiasan-pita: linear-gradient(90deg, #a3222d 14%, #d0343f 0 86%, #a3222d 0);
+    --hiasan-cahaya: linear-gradient(#fff6d8, rgba(255, 226, 150, 0));
+}
