@@ -29,8 +29,8 @@ try {
     }
 
     if (PHP_SAPI !== 'cli') {
-        http_response_code(500);
-        header('Content-Type: text/plain; charset=utf-8');
+        require_once __DIR__ . '/../includes/gangguan.php';
+        tampil_gangguan(503);
     }
 
     exit('Layanan sedang tidak tersedia.');

@@ -778,6 +778,18 @@ input[type="file"]::file-selector-button {
     margin-top: 0.75rem;
 }
 
+.tautan-terhapus {
+    display: flex;
+    align-items: center;
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border-top: 1px solid var(--garis);
+    color: var(--aksen);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
 /* Detail akun */
 .tautan-kembali {
     display: none;
@@ -1046,6 +1058,25 @@ input[type="file"]::file-selector-button {
     border-radius: var(--r);
 }
 
+.terhapus li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.875rem 0;
+    border-top: 1px solid var(--garis);
+}
+
+.terhapus__teks {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.terhapus__teks p {
+    color: var(--redup);
+    font-size: 0.8125rem;
+}
+
 /* Login */
 .auth-shell {
     display: grid;
@@ -1220,7 +1251,8 @@ input[type="file"]::file-selector-button {
 
     .baris,
     .urutan,
-    .paginasi {
+    .paginasi,
+    .tautan-terhapus {
         padding-inline: 1rem;
     }
 

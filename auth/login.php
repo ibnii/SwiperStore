@@ -21,7 +21,11 @@ if (is_post()) {
     if (!csrf_valid()) {
         $error = 'Sesi formulir sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.';
     } else {
-        $sisa = batas_login_tersisa($pdo, $email, $ip);
+        $stmt = $pdo->prepare('SELECT id, hash_kata_sandi FROM admin WHERE email = ? LIMIT 1');
+        $stmt->execute([$email]);
+        $admin = $stmt->fetch();
+        $dikenal = perangkat_dikenal(input($_COOKIE, COOKIE_PERANGKAT), $email, $admin['hash_kata_sandi'] ?? '');
+        $sisa = batas_login_tersisa($pdo, $email, $ip, $dikenal);
 
         if ($sisa > 0) {
             http_response_code(429);
@@ -29,14 +33,12 @@ if (is_post()) {
         } elseif ($email === '' || $sandi === '') {
             $error = 'Email dan kata sandi wajib diisi.';
         } else {
-            $stmt = $pdo->prepare('SELECT id, hash_kata_sandi FROM admin WHERE email = ? LIMIT 1');
-            $stmt->execute([$email]);
-            $admin = $stmt->fetch();
             $cocok = password_verify($sandi, $admin['hash_kata_sandi'] ?? HASH_UMPAN);
 
             if ($admin && $cocok) {
                 bersihkan_login_gagal($pdo, $email, $ip);
                 sesi_mulai($pdo, (int) $admin['id']);
+                ingat_perangkat($email, $admin['hash_kata_sandi']);
 
                 $tujuan = $_SESSION['tujuan_setelah_masuk'] ?? '/admin';
                 unset($_SESSION['tujuan_setelah_masuk']);
@@ -50,7 +52,7 @@ if (is_post()) {
             }
 
             catat_login_gagal($pdo, $email, $ip);
-            $sisa = batas_login_tersisa($pdo, $email, $ip);
+            $sisa = batas_login_tersisa($pdo, $email, $ip, $dikenal);
 
             if ($sisa > 0) {
                 http_response_code(429);

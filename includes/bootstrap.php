@@ -4,6 +4,10 @@ declare(strict_types=1);
 define('APP_MULAI', true);
 
 require_once __DIR__ . '/../config/aplikasi.php';
+require_once __DIR__ . '/gangguan.php';
+
+set_exception_handler('tangani_galat');
+
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/hiasan.php';

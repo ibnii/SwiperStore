@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/cari.php';
 require_once __DIR__ . '/media.php';
+require_once __DIR__ . '/terhapus.php';
 require_once __DIR__ . '/video.php';
 
 const AKUN_PER_HALAMAN = 12;
@@ -393,15 +394,4 @@ function atur_terjual(PDO $pdo, int $id, bool $terjual): void
          WHERE id = ?",
     );
     $stmt->execute([$id]);
-}
-
-function hapus_akun(PDO $pdo, int $id): void
-{
-    $stmt = $pdo->prepare('DELETE FROM akun WHERE id = ? RETURNING jalur_gambar');
-    $stmt->execute([$id]);
-    $jalur = $stmt->fetchColumn();
-
-    if (is_string($jalur) && $jalur !== '') {
-        hapus_gambar_akun($jalur);
-    }
 }

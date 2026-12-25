@@ -8,10 +8,10 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../config/aplikasi.php';
 require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/../includes/terhapus.php';
 
 date_default_timezone_set(ZONA_WAKTU);
 
-const TRASH_UMUR_HARI = 7;
 const PERCOBAAN_UMUR_HARI = 1;
 const SESI_PHP_UMUR_HARI = 7;
 
@@ -58,7 +58,7 @@ try {
     $sekarang = time();
 
     $sampah = hapus_berkas_lama(
-        __DIR__ . '/../storage/trash',
+        folder_trash(),
         $sekarang - (TRASH_UMUR_HARI * 86400),
     );
 

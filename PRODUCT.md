@@ -31,7 +31,7 @@ Katalog akun PUBG yang dikurasi dengan informasi harga dan status yang jujur, ta
 - PHP native tanpa Composer, Node, atau build step; CSS dan JavaScript ditulis langsung.
 - PostgreSQL; kode akun berformat `SWP-0001` dan dibuat otomatis.
 - Filter status: semua, tersedia, terjual. Paginasi server-side.
-- Aksi per akun: edit, ubah status, hapus (dengan halaman konfirmasi), semuanya dari panel detail.
+- Aksi per akun: edit, ubah status, hapus (dengan halaman konfirmasi, bisa dikembalikan selama 7 hari), semuanya dari panel detail.
 - Form memakai CSRF token; semua output di-escape.
 - Admin mencari dari judul dan kode; pembeli juga dari deskripsi. Kata yang dicari disorot di hasil. Belum ada aksi massal.
 - Katalog publik menampilkan akun tersedia lebih dulu, apa pun urutan yang dipilih.

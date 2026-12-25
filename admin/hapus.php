@@ -22,7 +22,7 @@ if (is_post()) {
     } else {
         try {
             hapus_akun($pdo, $id);
-            flash('sukses', 'Akun ' . $akun['kode'] . ' berhasil dihapus.');
+            flash('sukses', 'Akun ' . $akun['kode'] . ' dihapus. Selama ' . TRASH_UMUR_HARI . ' hari masih bisa dikembalikan dari Baru dihapus.');
             redirect(tautan_admin(filter_admin()));
         } catch (Throwable $e) {
             error_log('Gagal menghapus akun: ' . $e->getMessage());
@@ -38,7 +38,7 @@ require __DIR__ . '/_atas.php';
 ?>
 <div class="konfirmasi">
     <h1>Hapus <?= e($akun['kode']) ?>?</h1>
-    <p>Akun ini akan dihapus permanen dari katalog. Thumbnail dipindahkan ke folder trash selama 7 hari.</p>
+    <p>Akun ini langsung hilang dari katalog. Selama <?= TRASH_UMUR_HARI ?> hari kamu masih bisa mengembalikannya dari Baru dihapus.</p>
 
     <div class="konfirmasi__akun">
         <img src="<?= e(url_media_kecil($akun['jalur_gambar'])) ?>" alt="Thumbnail <?= e($akun['kode']) ?>">

@@ -49,6 +49,8 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute([$email, $hash]);
 $pdo->prepare('DELETE FROM sesi_admin WHERE id_admin = ?')->execute([$stmt->fetchColumn()]);
+// Kunci login ikut dibuka, supaya kata sandi baru langsung bisa dipakai.
+$pdo->prepare('DELETE FROM percobaan_login WHERE email = ?')->execute([$email]);
 $pdo->commit();
 
 fwrite(STDOUT, "Admin {$email} siap dipakai.\n");

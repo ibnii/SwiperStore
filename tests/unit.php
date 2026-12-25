@@ -14,6 +14,7 @@ require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../includes/akun.php';
 require_once __DIR__ . '/../includes/whatsapp.php';
 require_once __DIR__ . '/../includes/hiasan.php';
+require_once __DIR__ . '/../includes/batas_login.php';
 
 $gagal = 0;
 
@@ -148,6 +149,17 @@ cek('JSON-LD tidak bisa menutup tag script', false, static fn () => str_contains
 
 /* WhatsApp */
 cek('nomor 08 menjadi 628', '6281234567890', static fn () => normalisasi_nomor_wa('0812-3456-7890'));
+
+/* Perangkat yang pernah masuk */
+$tanda = static fn (): string => tanda_perangkat('Pemilik@Toko.id', 'hash-sekarang', str_repeat('a', 32));
+cek('tanda perangkat dikenali, huruf besar email diabaikan', true, static fn () => perangkat_dikenal($tanda(), 'pemilik@toko.id', 'hash-sekarang'));
+cek('tanda hangus setelah kata sandi diganti', false, static fn () => perangkat_dikenal($tanda(), 'pemilik@toko.id', 'hash-baru'));
+cek('tanda tidak berlaku untuk email lain', false, static fn () => perangkat_dikenal($tanda(), 'lain@toko.id', 'hash-sekarang'));
+cek('tanda untuk email tanpa akun ditolak', false, static fn () => perangkat_dikenal(tanda_perangkat('x@toko.id', '', str_repeat('a', 32)), 'x@toko.id', ''));
+
+foreach (['', '.', 'abc', str_repeat('a', 32), str_repeat('a', 32) . '.' . str_repeat('0', 64)] as $palsu) {
+    cek("tanda palsu '" . substr($palsu, 0, 40) . "' ditolak", false, static fn () => perangkat_dikenal($palsu, 'pemilik@toko.id', 'hash-sekarang'));
+}
 
 /* Hiasan hari besar */
 $jadwal = [

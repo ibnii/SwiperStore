@@ -11,11 +11,11 @@ SwiperStore/
 ├── index.php              katalog publik
 ├── akun/detail.php        detail akun + video + tombol WhatsApp
 ├── auth/                  login.php, logout.php
-├── admin/                 index.php, tambah.php, edit.php, hapus.php, status.php, kata_sandi.php, pratinjau_video.php, dan potongan berawalan _
+├── admin/                 index.php, tambah.php, edit.php, hapus.php, terhapus.php, status.php, kata_sandi.php, pratinjau_video.php, dan potongan berawalan _
 ├── config/                koneksi.php, aplikasi.php, hiasan.php (jadwal hiasan hari besar)
-├── includes/              bootstrap, helper, sesi, auth, pencarian, media, video, WhatsApp, query akun
-├── database/              01_schema.sql, 02_migrasi_next.sql, 03_buat_admin.php
-├── cron/                  bersihkan.php, buat_turunan.php
+├── includes/              bootstrap, helper, sesi, auth, pencarian, media, video, WhatsApp, query akun, halaman gangguan
+├── database/              01_schema.sql, 02_migrasi_next.sql, 03_buat_admin.php, 04_rasio_video.sql
+├── cron/                  bersihkan.php, buat_turunan.php, isi_rasio_video.php
 ├── deploy/                nginx/, php-fpm/, backup/
 ├── docker/                image web dan PHP, IP asli pengunjung, jadwal backup
 ├── compose.yml            website, database, backup, dan Cloudflare Tunnel di Docker
@@ -144,8 +144,10 @@ docker compose exec backup /skrip/verify-restore.sh /backup/db-20261222-210312.d
 1. Pasang paket:
 
    ```bash
-   sudo apt install nginx php8.3-fpm php8.3-pgsql php8.3-gd php8.3-mbstring postgresql-client
+   sudo apt install nginx php8.4-fpm php8.4-pgsql php8.4-gd php8.4-mbstring postgresql-client
    ```
+
+   Panduan ini dan konfigurasi di `deploy/` memakai PHP 8.4. Kalau versi di server berbeda, ganti angkanya di semua perintah dan di kedua file konfigurasi.
 
 2. Salin project ke `/var/www/swiperstore`, lalu buat database dan jalankan `database/01_schema.sql`.
 3. Isi `config/koneksi.php` dengan kredensial database di server.
@@ -155,14 +157,14 @@ docker compose exec backup /skrip/verify-restore.sh /backup/db-20261222-210312.d
    ```bash
    sudo cp deploy/nginx/swiperstore.conf /etc/nginx/sites-available/swiperstore
    sudo ln -s /etc/nginx/sites-available/swiperstore /etc/nginx/sites-enabled/
-   sudo cp deploy/php-fpm/swiperstore.conf /etc/php/8.3/fpm/pool.d/
+   sudo cp deploy/php-fpm/swiperstore.conf /etc/php/8.4/fpm/pool.d/
    ```
 
    Sesuaikan `server_name`, `root`, dan versi PHP/socket di kedua file, lalu:
 
    ```bash
    sudo nginx -t && sudo systemctl reload nginx
-   sudo systemctl restart php8.3-fpm
+   sudo systemctl restart php8.4-fpm
    ```
 
 6. Atur izin tulis:
@@ -185,10 +187,38 @@ docker compose exec backup /skrip/verify-restore.sh /backup/db-20261222-210312.d
 
 `cron/bersihkan.php` menghapus:
 
-- gambar di `storage/trash` yang lebih tua dari 7 hari,
+- foto dan data akun di `storage/trash` yang lebih tua dari 7 hari,
 - file sesi PHP yang lebih tua dari 7 hari,
 - catatan `percobaan_login` yang lebih tua dari 1 hari,
 - sesi admin yang sudah kedaluwarsa.
+
+## Mengembalikan akun yang dihapus
+
+Akun yang dihapus tersimpan 7 hari di `storage/trash`, lengkap dengan foto, harga, dan statusnya. Buka **Baru dihapus** di bawah daftar akun admin, lalu tekan **Kembalikan**. Folder ini tidak ikut backup harian.
+
+## Batas percobaan masuk
+
+Dalam 15 menit, login ditolak setelah 5 kegagalan dari satu IP atau 10 kegagalan untuk satu email. Batas per email tidak berlaku di browser yang pernah berhasil masuk, supaya orang lain tidak bisa mengunci pemilik dengan sengaja menebak salah. Tanda di browser itu hangus saat kata sandi diganti.
+
+Kalau terkunci di perangkat baru, tunggu 15 menit atau atur ulang kata sandi dengan `database/03_buat_admin.php`; kuncinya ikut terbuka.
+
+## Saat ada gangguan
+
+Kalau database mati, pengunjung melihat halaman gangguan dengan status 503, dan `/api/health` ikut menjawab 503. Galat lain menampilkan halaman yang sama dengan status 500. Rinciannya hanya masuk log: `docker compose logs app`.
+
+## Memperbarui database lama
+
+Database yang dibuat, atau backup yang diambil, sebelum kolom `rasio_video` ada harus diperbarui dulu. Tanpa kolom itu, katalog menampilkan halaman gangguan. Kedua langkah aman dijalankan berulang:
+
+```bash
+docker compose exec -T db psql -U swiperstore -d swiperstore < database/04_rasio_video.sql
+```
+
+```bash
+docker compose exec app php cron/isi_rasio_video.php
+```
+
+Di VPS: `psql -U swiperstore -d swiperstore -f database/04_rasio_video.sql`, lalu `php cron/isi_rasio_video.php`. Database baru dari `01_schema.sql` tidak membutuhkannya.
 
 ## Gambar turunan
 

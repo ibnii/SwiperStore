@@ -108,4 +108,9 @@ $tab = [
                 <?php endforeach; ?>
             </nav>
         <?php endif; ?>
+
+        <?php $jumlah_terhapus = jumlah_terhapus(); ?>
+        <?php if ($jumlah_terhapus > 0): ?>
+            <a class="tautan-terhapus" href="/admin/terhapus.php">Baru dihapus (<?= $jumlah_terhapus ?>)</a>
+        <?php endif; ?>
     </section>

@@ -17,17 +17,19 @@ if (is_post()) {
     $ulang = input($_POST, 'sandi_ulang');
     $ip = batas_login_ip();
 
+    $stmt = $pdo->prepare('SELECT hash_kata_sandi FROM admin WHERE id = ?');
+    $stmt->execute([$admin['id']]);
+    $hash_lama = (string) $stmt->fetchColumn();
+    $dikenal = perangkat_dikenal(input($_COOKIE, COOKIE_PERANGKAT), $admin['email'], $hash_lama);
+
     if (!csrf_valid()) {
         $error_umum = 'Sesi formulir sudah kedaluwarsa. Muat ulang halaman lalu coba lagi.';
-    } elseif (($sisa = batas_login_tersisa($pdo, $admin['email'], $ip)) > 0) {
+    } elseif (($sisa = batas_login_tersisa($pdo, $admin['email'], $ip, $dikenal)) > 0) {
         http_response_code(429);
         $error_umum = pesan_batas_login($sisa);
     } else {
-        $stmt = $pdo->prepare('SELECT hash_kata_sandi FROM admin WHERE id = ?');
-        $stmt->execute([$admin['id']]);
-
         // Tebakan yang salah ikut dihitung pembatas login.
-        if (!password_verify($lama, (string) $stmt->fetchColumn())) {
+        if (!password_verify($lama, $hash_lama)) {
             catat_login_gagal($pdo, $admin['email'], $ip);
             $errors['sandi_lama'] = 'Kata sandi sekarang salah.';
         }
@@ -41,16 +43,19 @@ if (is_post()) {
         }
 
         if ($errors === []) {
+            $hash_baru = password_hash($baru, PASSWORD_ARGON2ID);
+
             // Semua perangkat dikeluarkan, lalu perangkat ini dibuatkan sesi baru.
             $pdo->beginTransaction();
             $pdo->prepare('UPDATE admin SET hash_kata_sandi = ? WHERE id = ?')
-                ->execute([password_hash($baru, PASSWORD_ARGON2ID), $admin['id']]);
+                ->execute([$hash_baru, $admin['id']]);
             $pdo->prepare('DELETE FROM sesi_admin WHERE id_admin = ?')
                 ->execute([$admin['id']]);
             $pdo->commit();
 
             bersihkan_login_gagal($pdo, $admin['email'], $ip);
             sesi_mulai($pdo, $admin['id']);
+            ingat_perangkat($admin['email'], $hash_baru);
             flash('sukses', 'Kata sandi berhasil diubah. Perangkat lain sudah dikeluarkan.');
             redirect('/admin');
         }

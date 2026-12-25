@@ -176,22 +176,84 @@ TOK="$(token "$J" /admin/akun/1/edit)"
 kode -b "$J" -c "$J" -d "csrf=$TOK" -d terjual=1 "$B/admin/akun/1/status" >/dev/null
 cek "permintaan latar belakang tidak menghabiskan notifikasi" "$(hitung 'notif--sukses' "$(curl -s -b "$J" -H 'X-Latar: 1' "$B/admin")") $(hitung 'notif--sukses' "$(curl -s -b "$J" "$B/admin")")" "0 1"
 
+echo "== Hapus bisa dibatalkan"
+baris() { sql "select row_to_json(a) from akun a where id = $1"; }
+hapus() { kode -b "$J" -c "$J" -d "csrf=$TOK" "$B/admin/akun/$1/hapus" >/dev/null; }
+# kembalikan <id> [opsi curl]
+kembalikan() { local id="$1"; shift; kode -d "id=$id" "$@" "$B/admin/terhapus.php"; }
+LAMA="$(baris 1)"
+hapus 1
+cek "akun yang dihapus hilang dari katalog" "$(kode "$B/akun/SWP-0001")" 404
+cek "akun yang dihapus muncul di Baru dihapus" "$(hitung 'name="id" value="1"' "$(curl -s -b "$J" "$B/admin/terhapus.php")")" 1
+cek "daftar admin menautkan ke Baru dihapus" "$([[ "$(hitung 'href="/admin/terhapus.php"' "$(curl -s -b "$J" "$B/admin")")" -gt 0 ]] && echo ya)" ya
+cek "mengembalikan tanpa login ditolak" "$(kembalikan 1) $(sql 'select count(*) from akun where id = 1')" "303 0"
+cek "mengembalikan tanpa token ditolak" "$(kembalikan 1 -b "$J") $(sql 'select count(*) from akun where id = 1')" "400 0"
+cek "akun bisa dikembalikan" "$(kembalikan 1 -b "$J" -d "csrf=$TOK")" 303
+cek "isinya persis seperti sebelum dihapus" "$(baris 1)" "$LAMA"
+cek "foto dan kedua salinannya ikut kembali" "$(app sh -c "ls storage/uploads/$D* | wc -l" | tr -d ' ') $(kode "$B/media/$G")" "3 200"
+cek "akun yang sudah kembali hilang dari Baru dihapus" "$(hitung 'name="id" value="1"' "$(curl -s -b "$J" "$B/admin/terhapus.php")")" 0
+kembalikan 1 -b "$J" -d "csrf=$TOK" >/dev/null
+cek "mengembalikan dua kali tidak menggandakan akun" "$(sql "select count(*) from akun where kode = 'SWP-0001'")" 1
+HILANG="$(sql "select id from akun where judul = 'Foto Hilang'")"
+hapus "$HILANG"
+kembalikan "$HILANG" -b "$J" -d "csrf=$TOK" >/dev/null
+cek "akun tanpa foto tetap bisa dikembalikan" "$(sql "select count(*) from akun where id = $HILANG")" 1
+
 echo "== Hapus dan trash"
 app touch -d '30 days ago' "storage/uploads/$G"
 app sh -c 'rm -rf storage/trash/*'
 kode -b "$J" -c "$J" -d "csrf=$TOK" "$B/admin/akun/1/hapus" >/dev/null
 dc exec -T -u www-data app php cron/bersihkan.php >/dev/null
-cek "foto lama yang baru dihapus masih ada di trash" "$(app sh -c 'ls storage/trash | wc -l' | tr -d ' ')" 1
+cek "foto lama yang baru dihapus masih ada di trash" "$(app sh -c 'ls storage/trash/*.webp | wc -l' | tr -d ' ')" 1
 cek "gambar turunannya ikut dihapus" "$(app sh -c "ls storage/uploads/$D* 2>/dev/null | wc -l" | tr -d ' ')" 0
 app sh -c 'touch -d "8 days ago" storage/trash/*'
 dc exec -T -u www-data app php cron/bersihkan.php >/dev/null
-cek "foto yang 8 hari di trash dihapus" "$(app sh -c 'ls storage/trash | wc -l' | tr -d ' ')" 0
+cek "foto dan data akun yang 8 hari di trash dihapus" "$(app sh -c 'ls storage/trash | wc -l' | tr -d ' ')" 0
 
 echo "== Reset kata sandi"
 sandi_baru
 cek "reset lewat terminal mengeluarkan sesi lama" "$(kode -b "$J" -c "$J" "$B/admin")" 303
 masuk "$J" "$(token "$J" /admin/login)"
 cek "kata sandi baru bisa dipakai masuk" "$(kode -b "$J" -c "$J" "$B/admin")" 200
+
+echo "== Pembatas login"
+# Sepuluh tebakan salah dari sepuluh IP, seperti orang yang ingin mengunci pemilik.
+serang() { for n in $(seq 10); do PW=salah masuk "$T/asing$n" "$(token "$T/asing$n" /admin/login)" -H "CF-Connecting-IP: 198.51.100.$n"; done; }
+# coba <jar> <ip>: masuk dengan kata sandi yang benar
+coba() { masuk "$1" "$(token "$1" /admin/login)" -H "CF-Connecting-IP: $2" -w '%{http_code}'; }
+tanpa_sesi() { grep -v SWIPERSTORE "$J" >"$T/pemilik"; }
+tanpa_sesi
+serang
+cek "perangkat baru ditolak setelah 10 kali gagal" "$(coba "$T/baru" 192.0.2.50)" 429
+cek "perangkat yang pernah masuk tidak ikut terkunci" "$(coba "$T/pemilik" 192.0.2.50)" 303
+tanpa_sesi
+for _ in 1 2 3 4 5; do PW=salah masuk "$T/pemilik" "$(token "$T/pemilik" /admin/login)" -H 'CF-Connecting-IP: 192.0.2.51'; done
+cek "perangkat yang pernah masuk tetap dibatasi per IP" "$(coba "$T/pemilik" 192.0.2.51)" 429
+PW2="$(openssl rand -hex 12)"
+cek "ganti kata sandi lewat panel" "$(kode -b "$J" -c "$J" -d "csrf=$(token "$J" /admin/kata-sandi)" -d "sandi_lama=$PW" -d "sandi_baru=$PW2" -d "sandi_ulang=$PW2" "$B/admin/kata-sandi")" 303
+PW="$PW2"
+cp "$T/pemilik" "$T/lama"
+tanpa_sesi
+serang
+cek "tanda perangkat lama hangus setelah kata sandi diganti" "$(coba "$T/lama" 192.0.2.52)" 429
+cek "perangkat yang mengganti kata sandi tetap dikenali" "$(coba "$T/pemilik" 192.0.2.52)" 303
+serang
+sandi_baru
+cek "reset lewat terminal membuka kunci login" "$(coba "$T/baru2" 192.0.2.53)" 303
+
+echo "== Halaman gangguan"
+gangguan() { curl -s -D "$T/kepala" "$B$1" >"$T/jawab"; echo "$(awk 'NR == 1 { print $2 }' "$T/kepala") $(grep -c '<h1.*Sedang ada gangguan' "$T/jawab") $(grep -c SQLSTATE "$T/jawab")"; }
+sql 'alter table akun rename to akun_simpan'
+cek "galat tak terduga menampilkan halaman gangguan" "$(gangguan /)" "500 1 0"
+sql 'alter table akun_simpan rename to akun'
+cek "galat tak terduga masuk log" "$(dc logs --since "$MULAI" app 2>&1 | grep -c 'Galat tidak tertangani: SQLSTATE')" 1
+dc stop db >/dev/null 2>&1
+cek "database mati menampilkan halaman gangguan" "$(gangguan /)" "503 1 0"
+cek "mesin pencari diminta kembali nanti" "$(grep -c -i '^retry-after:' "$T/kepala")" 1
+cek "area admin juga mendapat halaman gangguan" "$(gangguan /admin)" "503 1 0"
+cek "pemantau membaca gangguan" "$(kode "$B/api/health")" 503
+dc up -d --wait db >/dev/null 2>&1
+cek "toko pulih begitu database menyala" "$(kode "$B/")" 200
 
 cek "log tanpa galat PHP" "$(dc logs --since "$MULAI" app 2>&1 | grep -c -E 'PHP (Fatal|Warning|Deprecated|Notice)')" 0
 

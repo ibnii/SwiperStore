@@ -19,6 +19,16 @@ function folder_unggahan(): string
     return __DIR__ . '/../storage/uploads';
 }
 
+function folder_trash(): string
+{
+    return __DIR__ . '/../storage/trash';
+}
+
+function siapkan_folder_trash(): bool
+{
+    return is_dir(folder_trash()) || mkdir(folder_trash(), 0750, true) || is_dir(folder_trash());
+}
+
 function jalur_media_aman(string $relatif): bool
 {
     if (!str_starts_with($relatif, 'listings/') || strlen($relatif) > 255) {
@@ -321,13 +331,11 @@ function hapus_gambar_akun(string $jalur): void
     @unlink(jalur_kecil($path));
     @unlink(jalur_bagikan($path));
 
-    $folder_trash = __DIR__ . '/../storage/trash';
-
-    if (!is_dir($folder_trash) && !mkdir($folder_trash, 0750, true) && !is_dir($folder_trash)) {
+    if (!siapkan_folder_trash()) {
         return;
     }
 
-    $tujuan = $folder_trash . DIRECTORY_SEPARATOR
+    $tujuan = folder_trash() . DIRECTORY_SEPARATOR
         . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '-' . basename($path);
 
     if (!rename($path, $tujuan)) {
@@ -337,4 +345,24 @@ function hapus_gambar_akun(string $jalur): void
 
     // cron/bersihkan.php menghitung umur dari waktu ubah, jadi dimulai saat dibuang, bukan saat diunggah.
     touch($tujuan);
+}
+
+/** Kebalikan hapus_gambar_akun(). Mengembalikan false kalau fotonya tidak ada lagi di trash. */
+function kembalikan_gambar_akun(string $jalur): bool
+{
+    $asal = jalur_media_aman($jalur) ? glob(folder_trash() . '/*-' . basename($jalur)) : [];
+    $tujuan = folder_unggahan() . '/' . $jalur;
+
+    if (!$asal || !rename($asal[0], $tujuan)) {
+        return false;
+    }
+
+    $gambar = imagecreatefromwebp($tujuan);
+
+    // Tanpa salinan, katalog tetap jalan dengan foto asli.
+    if ($gambar === false || !buat_turunan($gambar, $tujuan)) {
+        error_log('Salinan gambar gagal dibuat: ' . $jalur);
+    }
+
+    return true;
 }
