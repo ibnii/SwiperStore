@@ -20,6 +20,24 @@
     background: var(--dasar-foto);
 }
 
+/* Pemutar seukuran videonya, sebesar yang muat di kotak foto. Kartu dikecualikan karena kotaknya kecil. */
+@supports (width: 1cqw) {
+    :is(.slide, .detail__media) > .media--rasio {
+        container-type: size;
+    }
+
+    :is(.slide, .detail__media) > .media--rasio > img {
+        visibility: hidden;
+    }
+
+    /* Lebar minimal menjaga tombol pemutar tetap bisa ditekan saat videonya tegak. */
+    :is(.slide, .detail__media) > .media--rasio > iframe {
+        width: max(min(100cqw, 100cqh * var(--rasio)), min(100cqw, 14rem));
+        height: min(100cqh, 100cqw / var(--rasio));
+        margin: auto;
+    }
+}
+
 .media__putar {
     position: absolute;
     bottom: 1rem;

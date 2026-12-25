@@ -83,6 +83,15 @@ kode -b "$J" -c "$J" -d "csrf=$TOK" -d terjual=0 "$B/admin/akun/1/status" >/dev/
 edit 1 "$TOK" -d "deskripsi=Deskripsi akun uji baru" -d terjual=1 >/dev/null
 cek "form edit lama tidak menandai terjual lagi" "$(sql 'select terjual from akun where id = 1')" f
 
+echo "== Rasio video"
+sql 'update akun set rasio_video = 1.333 where id = 1'
+edit 1 "$TOK" -d "deskripsi=Deskripsi akun uji baru" >/dev/null
+cek "rasio tetap kalau videonya tidak diganti" "$(sql 'select rasio_video from akun where id = 1')" 1.333
+cek "rasio sampai ke pemutar" "$(hitung 'data-rasio="1.333"' "$(curl -s "$B/akun/SWP-0001")")" 1
+kode -b "$J" -c "$J" -d "csrf=$TOK" -d "judul=Judul Baru" -d harga=1400000 -d "deskripsi=Deskripsi akun uji baru" --data-urlencode 'tautan_video=https://www.tiktok.com/@toko/video/7123456789012345678' "$B/admin/akun/1/edit" >/dev/null
+cek "rasio ikut berganti bersama videonya" "$(sql 'select rasio_video from akun where id = 1')" 0.563
+edit 1 "$TOK" -d "deskripsi=Deskripsi akun uji baru" >/dev/null
+
 echo "== Pesan galat"
 H="$(edit 1 "$TOK" -d "deskripsi=Deskripsi%20rusak%20%FF%FE%20teks")"
 cek "galat database tidak tampil di form edit" "$(hitung SQLSTATE "$H") $(hitung 'Perubahan gagal disimpan' "$H")" "0 1"

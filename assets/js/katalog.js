@@ -87,6 +87,7 @@ if (saring) {
 
 const hentikan = (media) => {
     media.querySelector("iframe")?.remove();
+    media.classList.remove("media--rasio");
     media.querySelector(".media__putar")?.removeAttribute("hidden");
 };
 
@@ -109,6 +110,13 @@ document.querySelectorAll(".media__putar").forEach((tombol) => {
         const sematan = new URL(tombol.dataset.sematan);
         sematan.searchParams.set("autoplay", "1");
         pemutar.src = sematan;
+
+        // Pemutar dibentuk seperti videonya; tanpa rasio, pemutar mengisi seluruh kotak foto.
+        if (tombol.dataset.rasio) {
+            const media = tombol.closest(".media");
+            media.style.setProperty("--rasio", tombol.dataset.rasio);
+            media.classList.add("media--rasio");
+        }
 
         tombol.before(pemutar);
         tombol.hidden = true;

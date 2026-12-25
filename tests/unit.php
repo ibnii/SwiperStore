@@ -71,6 +71,18 @@ foreach (['http://youtu.be/dQw4w9WgXcQ', 'https://contoh.com/video', 'https://yo
     cek("video {$asing} ditolak", null, $sematan($asing));
 }
 
+/* Rasio video */
+$oembed = static fn (int $lebar, int $tinggi): string => json_encode(['width' => $lebar, 'height' => $tinggi]);
+cek('rasio 4:3', 1.333, static fn () => rasio_dari_ukuran(1920, 1440));
+cek('rasio ukuran nol atau terlalu pipih tidak terbaca', [null, null], static fn () => [rasio_dari_ukuran(0, 1080), rasio_dari_ukuran(4000, 100)]);
+cek('YouTube mendatar 4:3', 1.333, static fn () => rasio_youtube($oembed(1920, 1440), ''));
+cek('YouTube tegak 9:16', 0.562, static fn () => rasio_youtube($oembed(1080, 1920), $oembed(1920, 1080)));
+cek('YouTube tegak 3:4 tidak terbaca 4:3', 0.75, static fn () => rasio_youtube($oembed(1080, 1920), $oembed(1920, 1440)));
+cek('YouTube tegak tanpa jawaban kedua', 0.563, static fn () => rasio_youtube($oembed(1080, 1920), ''));
+cek('YouTube menolak menjawab', null, static fn () => rasio_youtube('Not Found', ''));
+cek('rasio TikTok dianggap tegak', 0.563, static fn () => baca_rasio_video('https://www.tiktok.com/@toko/video/7123456789012345678'));
+cek('situs lain tidak pernah dibuka', null, static fn () => baca_rasio_video('https://contoh.com/video'));
+
 /* Pencarian */
 cek('kata dipisah, huruf kecil, tanpa ganda', ['glacier', 'm416'], static fn () => kata_cari("  Glacier   M416 glacier\n"));
 cek('pencarian kosong', [], static fn () => kata_cari('   '));

@@ -134,7 +134,7 @@ function pasang() {
                 pemutar.allow = "encrypted-media; picture-in-picture; fullscreen";
                 pemutar.referrerPolicy = "strict-origin-when-cross-origin";
                 pemutar.src = data.sematan;
-                wadah.classList.toggle("pratinjau-video--tegak", data.penyedia === "tiktok");
+                wadah.style.setProperty("--rasio", data.rasio ?? 16 / 9);
                 wadah.replaceChildren(pemutar);
                 wadah.hidden = false;
                 tombolVideo.textContent = "Tutup video";

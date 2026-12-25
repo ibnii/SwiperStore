@@ -25,4 +25,5 @@ echo json_encode([
     'penyedia' => $video['penyedia'],
     'label' => label_penyedia($video['penyedia']),
     'sematan' => $video['sematan'],
+    'rasio' => baca_rasio_video($video['tautan']),
 ]);

@@ -66,6 +66,12 @@
         border-radius: 0;
     }
 
+    /* Selebar layar mengikuti bentuk video; video tegak dibatasi supaya harga tetap dekat. */
+    .detail__media .media--rasio {
+        height: min(100vw / var(--rasio), 70vh);
+        height: min(100vw / var(--rasio), 70svh);
+    }
+
     .detail__isi {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;

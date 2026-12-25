@@ -882,17 +882,14 @@ input[type="file"]::file-selector-button {
     min-width: 0;
 }
 
+/* Lebarnya ikut rasio supaya video tegak tidak menjadi terlalu tinggi. */
 .pratinjau-video {
-    aspect-ratio: 16 / 9;
+    width: 100%;
+    max-width: calc(35.5rem * var(--rasio));
+    aspect-ratio: var(--rasio);
     overflow: hidden;
     border-radius: var(--r);
     background: #000;
-}
-
-.pratinjau-video--tegak {
-    width: 100%;
-    max-width: 20rem;
-    aspect-ratio: 9 / 16;
 }
 
 .pratinjau-video iframe {

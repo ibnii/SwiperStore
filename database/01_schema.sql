@@ -12,6 +12,7 @@ CREATE TABLE akun (
     harga           BIGINT NOT NULL,
     penyedia_video  VARCHAR(20) NOT NULL,
     tautan_video    TEXT NOT NULL,
+    rasio_video     NUMERIC(4,3),
     jalur_gambar    VARCHAR(255) NOT NULL,
     terjual         BOOLEAN NOT NULL DEFAULT FALSE,
     terjual_pada    TIMESTAMP,

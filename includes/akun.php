@@ -74,6 +74,7 @@ function baris_akun(array $baris): array
         || $baris['terjual'] === 't'
         || $baris['terjual'] === '1'
         || $baris['terjual'] === 1;
+    $baris['rasio_video'] = isset($baris['rasio_video']) ? (float) $baris['rasio_video'] : null;
 
     return $baris;
 }
@@ -112,7 +113,7 @@ function daftar_akun_publik(PDO $pdo, array $filter): array
     $urut = urutan_sql($sort);
 
     $stmt = $pdo->prepare(
-        "SELECT id, kode, judul, deskripsi, harga, terjual, jalur_gambar, penyedia_video, tautan_video, dibuat_pada
+        "SELECT id, kode, judul, deskripsi, harga, terjual, jalur_gambar, penyedia_video, tautan_video, rasio_video, dibuat_pada
          FROM akun
          WHERE {$where}
          ORDER BY terjual, {$urut}
@@ -301,8 +302,8 @@ function simpan_akun(PDO $pdo, array $data, array $berkas): string
     try {
         $terjual = $data['terjual'] ? 'TRUE' : 'FALSE';
         $stmt = $pdo->prepare(
-            "INSERT INTO akun (judul, deskripsi, harga, penyedia_video, tautan_video, jalur_gambar, terjual, terjual_pada)
-             VALUES (?, ?, ?, ?, ?, ?, {$terjual}, CASE WHEN {$terjual} THEN CURRENT_TIMESTAMP ELSE NULL END)
+            "INSERT INTO akun (judul, deskripsi, harga, penyedia_video, tautan_video, rasio_video, jalur_gambar, terjual, terjual_pada)
+             VALUES (?, ?, ?, ?, ?, ?, ?, {$terjual}, CASE WHEN {$terjual} THEN CURRENT_TIMESTAMP ELSE NULL END)
              RETURNING kode",
         );
         $stmt->execute([
@@ -311,6 +312,7 @@ function simpan_akun(PDO $pdo, array $data, array $berkas): string
             $data['harga'],
             $data['penyedia_video'],
             $data['tautan_video'],
+            baca_rasio_video($data['tautan_video']),
             $gambar['jalur'],
         ]);
 
@@ -330,6 +332,9 @@ function ubah_akun(PDO $pdo, int $id, array $data, ?array $berkas): string
         throw new AkunTidakDitemukan();
     }
 
+    // Rasio hanya dibaca lagi kalau videonya diganti atau sebelumnya gagal terbaca.
+    $rasio = ($data['tautan_video'] === $lama['tautan_video'] ? $lama['rasio_video'] : null)
+        ?? baca_rasio_video($data['tautan_video']);
     $gambar = null;
 
     if ($berkas !== null && (int) ($berkas['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
@@ -344,6 +349,7 @@ function ubah_akun(PDO $pdo, int $id, array $data, ?array $berkas): string
                 harga = ?,
                 penyedia_video = ?,
                 tautan_video = ?,
+                rasio_video = ?,
                 jalur_gambar = ?,
                 diperbarui_pada = CURRENT_TIMESTAMP
              WHERE id = ?
@@ -355,6 +361,7 @@ function ubah_akun(PDO $pdo, int $id, array $data, ?array $berkas): string
             $data['harga'],
             $data['penyedia_video'],
             $data['tautan_video'],
+            $rasio,
             $gambar['jalur'] ?? $lama['jalur_gambar'],
             $id,
         ]);

@@ -4,6 +4,9 @@ declare(strict_types=1);
 const VIDEO_MAKS_PANJANG = 2048;
 const TIKTOK_MAKS_ALIH = 3;
 const TIKTOK_BATAS_DETIK = 5;
+const RASIO_BATAS_DETIK = 4;
+const RASIO_MAKS_BYTE = 1024 * 1024;
+const RASIO_TEGAK = 0.563;
 
 function video_youtube(string $id): array
 {
@@ -169,6 +172,87 @@ function normalisasi_video(string $mentah): ?array
     }
 
     return null;
+}
+
+/** Lebar dibagi tinggi, misalnya 1.333 untuk 4:3. Ukuran yang tidak wajar dianggap tidak terbaca. */
+function rasio_dari_ukuran(int $lebar, int $tinggi): ?float
+{
+    if ($lebar < 1 || $tinggi < 1) {
+        return null;
+    }
+
+    $rasio = round($lebar / $tinggi, 3);
+
+    return $rasio >= 0.4 && $rasio <= 2.5 ? $rasio : null;
+}
+
+function rasio_oembed(string $json): ?float
+{
+    $data = json_decode($json, true);
+
+    return is_array($data) ? rasio_dari_ukuran((int) ($data['width'] ?? 0), (int) ($data['height'] ?? 0)) : null;
+}
+
+/**
+ * YouTube melaporkan video tegak seolah-olah mendatar di alamat /watch (3:4 menjadi 4:3), dan selalu
+ * 9:16 di alamat /shorts. Alamat /shorts dipakai untuk mengenali video tegak, /watch untuk bentuknya.
+ */
+function rasio_youtube(string $json_shorts, string $json_watch): ?float
+{
+    $shorts = rasio_oembed($json_shorts);
+
+    if ($shorts === null || $shorts >= 1) {
+        return $shorts;
+    }
+
+    $watch = rasio_oembed($json_watch);
+
+    return $watch !== null && $watch > 1 ? round(1 / $watch, 3) : $shorts;
+}
+
+function isi_alamat(string $alamat): string
+{
+    $konteks = stream_context_create(['http' => ['timeout' => RASIO_BATAS_DETIK, 'user_agent' => 'Mozilla/5.0']]);
+
+    return (string) @file_get_contents($alamat, false, $konteks, 0, RASIO_MAKS_BYTE);
+}
+
+/**
+ * Rasio asli video dari penyedianya, atau null kalau tidak terbaca. Alamat yang dibuka selalu
+ * dibentuk dari nomor video yang sudah lolos normalisasi_video().
+ */
+function baca_rasio_video(string $tautan): ?float
+{
+    $video = normalisasi_video($tautan);
+
+    if ($video === null) {
+        return null;
+    }
+
+    if ($video['penyedia'] === 'tiktok') {
+        return RASIO_TEGAK;
+    }
+
+    if ($video['penyedia'] === 'youtube') {
+        $id = substr($video['tautan'], -11);
+        $oembed = static fn (string $jalur): string => isi_alamat(
+            'https://www.youtube.com/oembed?' . http_build_query([
+                'format' => 'json',
+                'maxwidth' => 1920,
+                'maxheight' => 1920,
+                'url' => 'https://www.youtube.com/' . $jalur . $id,
+            ]),
+        );
+        $shorts = $oembed('shorts/');
+
+        return rasio_youtube($shorts, (rasio_oembed($shorts) ?? 1) < 1 ? $oembed('watch?v=') : '');
+    }
+
+    // Google Drive tidak menyebut ukuran video, tetapi gambar cuplikannya sebentuk dengan videonya.
+    $id = explode('/', $video['tautan'])[5];
+    $ukuran = @getimagesizefromstring(isi_alamat('https://drive.google.com/thumbnail?sz=w640&id=' . $id));
+
+    return $ukuran === false ? null : rasio_dari_ukuran($ukuran[0], $ukuran[1]);
 }
 
 function label_penyedia(string $penyedia): string

@@ -23,6 +23,7 @@ $video = video_tersemat($akun['penyedia_video'], $akun['tautan_video']);
             target="_blank"
             rel="noopener noreferrer"
             data-sematan="<?= e($video['sematan']) ?>"
+            data-rasio="<?= e((string) ($akun['rasio_video'] ?? '')) ?>"
             data-judul="Video demo <?= e($akun['kode']) ?>"
         >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
