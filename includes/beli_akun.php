@@ -17,7 +17,7 @@ if (!defined('APP_MULAI')) {
     <button type="button" class="tombol tombol--mati tombol--lebar" disabled>Sudah terjual</button>
 <?php else: ?>
     <a
-        href="<?= e(url_wa(NOMOR_WHATSAPP, $akun['kode'])) ?>"
+        href="<?= e(url_wa(NOMOR_WHATSAPP, $akun)) ?>"
         target="_blank"
         rel="noopener noreferrer"
         class="tombol tombol--utama tombol--lebar"

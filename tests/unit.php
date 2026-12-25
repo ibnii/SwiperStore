@@ -150,6 +150,15 @@ cek('JSON-LD tidak bisa menutup tag script', false, static fn () => str_contains
 /* WhatsApp */
 cek('nomor 08 menjadi 628', '6281234567890', static fn () => normalisasi_nomor_wa('0812-3456-7890'));
 
+$dibeli = ['kode' => 'SWP-0012', 'judul' => 'M416 Glacier & AWM 100% #1', 'harga' => 1500000];
+$pesan_beli = "Halo min, saya ingin membeli akun ini:\nM416 Glacier & AWM 100% #1 (SWP-0012)\nHarga: Rp1.500.000\n" . URL_APLIKASI . '/akun/SWP-0012';
+cek('pesan beli berisi judul, kode, harga, dan link', $pesan_beli, static fn () => pesan_wa($dibeli));
+cek('pesan sampai utuh walau judulnya berisi & % #', $pesan_beli, static function () use ($dibeli): string {
+    parse_str((string) parse_url(url_wa('0812-3456-7890', $dibeli), PHP_URL_QUERY), $kueri);
+
+    return $kueri['text'];
+});
+
 /* Perangkat yang pernah masuk */
 $tanda = static fn (): string => tanda_perangkat('Pemilik@Toko.id', 'hash-sekarang', str_repeat('a', 32));
 cek('tanda perangkat dikenali, huruf besar email diabaikan', true, static fn () => perangkat_dikenal($tanda(), 'pemilik@toko.id', 'hash-sekarang'));

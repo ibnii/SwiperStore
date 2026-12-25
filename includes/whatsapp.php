@@ -18,13 +18,17 @@ function normalisasi_nomor_wa(string $mentah): string
     return $normal;
 }
 
-function pesan_wa(string $kode): string
+/** Link ditulis terakhir, supaya WhatsApp menampilkan pratinjau foto akunnya. */
+function pesan_wa(array $akun): string
 {
-    return 'Halo min, saya ingin membeli akun dengan Id ' . $kode;
+    return "Halo min, saya ingin membeli akun ini:\n"
+        . $akun['judul'] . ' (' . $akun['kode'] . ")\n"
+        . 'Harga: ' . rupiah($akun['harga']) . "\n"
+        . URL_APLIKASI . '/akun/' . $akun['kode'];
 }
 
-function url_wa(string $nomor, string $kode): string
+function url_wa(string $nomor, array $akun): string
 {
     return 'https://wa.me/' . normalisasi_nomor_wa($nomor)
-        . '?text=' . rawurlencode(pesan_wa($kode));
+        . '?text=' . rawurlencode(pesan_wa($akun));
 }
